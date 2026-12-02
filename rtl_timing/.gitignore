@@ -4,3 +4,5 @@ data/
 runs/
 __pycache__/
 .pytest_cache/
+# the rollout file the smoke test trains on is data, not code
+train/smoke/offline_grpo.jsonl
