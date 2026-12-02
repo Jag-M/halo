@@ -1,0 +1,6 @@
+# prebuilt EDA tools (setup.sh downloads them), datasets (on HuggingFace) and run outputs
+tools/
+data/
+runs/
+__pycache__/
+.pytest_cache/

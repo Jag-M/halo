@@ -1,0 +1,119 @@
+# rtlbench: timing-closure rewrites with a proof as the reward
+
+The code is in `rtl_timing/`; run every command below from that folder. Datasets and run outputs are not
+in the repository (`rtl_timing/data/` and `rtl_timing/runs/` are ignored); the datasets go to HuggingFace.
+
+A benchmark and reward function for post-training a small model to rewrite RTL so
+it meets timing. Built for the Halo competition (post-training track).
+
+**Task.** The model gets a correct but slow combinational Verilog module and
+returns a rewritten module with the same ports.
+
+**Reward.** Zero unless the rewrite is *proven* equivalent to the original.
+Otherwise the share of the known-achievable delay gain it recovered
+(1.0 = matched the hidden reference rewrite), with a penalty for large area.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `rtlbench/checker.py` | Screen, lint, elaborate, prove (Yosys miter + ABC `&cec`), then time (Yosys + ABC on Sky130 hd) |
+| `rtlbench/families.py` | 22 parameterized task families (17 combinational, 5 sequential), each with a slow module and a fast reference |
+| `rtlbench/generate.py` | Builds a dataset: proves slow == reference, measures both, keeps items with headroom, dedups by structure |
+| `rtlbench/baseline.py` | Runs any OpenAI-compatible model over a dataset and scores it |
+| `tests/test_checker.py` | 32 tests: correct rewrites accepted, and every cheat I could think of refused, for both tiers |
+| `data/eval_all.jsonl` | 279 eval items: 200 combinational (`eval.jsonl`, seed 2026) and 79 sequential (`eval_seq.jsonl`, seed 2027), each with at least 15% proven headroom |
+| `data/train_all.jsonl` | 1,055 training tasks (655 combinational, 400 sequential); none shares a structure with an eval item |
+| `data/survey*.jsonl` | Headroom survey across all families |
+
+## Use
+
+```bash
+./setup.sh                                   # prebuilt Yosys/ABC + Sky130 library, ~2 minutes
+python -m pytest -q tests                    # checker self-tests
+python -m rtlbench.generate --n 200 --seed 2026 --min-headroom 0.15 --out data/eval.jsonl
+python -m rtlbench.baseline --data data/eval.jsonl --use-ref --out runs/reference   # must score 1.0
+python -m rtlbench.baseline --data data/eval.jsonl --model MODEL --base-url URL --api-key-env KEY --out runs/MODEL
+```
+
+Training data must come from a different seed with `--exclude data/eval.jsonl`,
+which drops any item whose family and parameters match an eval item.
+
+## What the checker refuses
+
+Wrong function (even on one input), `x` used as a don't-care, changed ports,
+latches or flops, combinational loops, black boxes, includes, system tasks, and
+attributes. Undefined values are forced to 0 in both the proof and the synthesis
+flow, so they cannot pass the proof and then synthesize to something faster.
+
+## Findings so far
+
+Of 17 families, 7 have no headroom: Yosys and ABC already recover the fast
+structure for adder chains, priority encoders, priority muxes, first-match,
+one-hot decode, late-select speculation, and running sums. The other 10 keep a
+15-80% delay gap between the slow form and the reference.
+
+## Baselines (40 eval items, 4 per family, one sample each)
+
+| Model | Faster and proven equivalent | Mean reward | Notes |
+|---|---|---|---|
+| Qwen3-4B (4-bit, thinking off, local CPU) | 1 / 40 | 0.003 | 13 did not compile, 12 changed the function |
+| gpt-oss-20b (OpenRouter, temperature 0) | 15 / 40 | 0.374 | 10 ran out of a 12k-token budget while reasoning, 11 changed the function |
+| gpt-6.2-sol (OpenAI) | 38 / 40 | 1.030 | Beats the reference rewrites on average; 1 proof timed out |
+
+Sequential tier, 20 items (5 per family), one sample each:
+
+| Model | Faster and proven equivalent | Mean reward |
+|---|---|---|
+| gpt-oss-20b | 4 / 20 | 0.12 |
+| gpt-oss-120b | 12 / 20 | 0.49 |
+
+On one multiply-accumulate task the 120b model found a better register placement than the reference
+(register the absolute difference, square it in the next stage), recovering 1.69x the reference's gain.
+
+Raw answers and scores are under `runs/`.
+
+## Teacher run (comparison arm)
+
+gpt-oss-120b, five strategy prompts per combinational training task, every answer proof-checked (about $1.64):
+3,275 samples, 1,848 proven faster, 584 of 655 tasks solved, 1,161 distinct proven designs
+(`data/teacher_archive.json`), and a design faster than the reference on 223 tasks. The strategy
+prompts barely changed the outcome (win rate 55-58%, reference-beating rate 11-15% for all five), so
+prompt wording is a weak source of diversity; the novelty and record bonuses in the RL reward have to supply it.
+
+## Sequential tier
+
+Clocked designs are checked from reset with a sequential equivalence proof (ABC `bmc3` to find bugs,
+then rIC3 k-induction and IC3 for the unbounded proof). Two modes:
+
+| Mode | The rewrite may | Proof obligation |
+|---|---|---|
+| Same latency | move, add, remove or re-encode registers | outputs match cycle for cycle after reset |
+| Added latency L | pipeline by exactly L stages | outputs match the original's from L cycles earlier |
+
+Rules for a sequential rewrite: one clock `clk`, rising edge, synchronous reset `rst`; no latches,
+gated or derived clocks, or register initial values. Families: `fir` (direct to transposed form),
+`retime` (unbalanced two-stage pipeline), `pipeline` (+1 stage), `mac` (multiply-accumulate, +1 stage).
+State re-encoding (`fsm_encode`) has no headroom: synthesis already handles small state machines.
+
+## Unsupervised RL pieces
+
+| Path | What it is |
+|---|---|
+| `rtlbench/reward.py` | Reference-free reward: proven and faster, scored by log speedup, minus an area and a token charge, plus bonuses for a structurally new design and for beating the task's best so far. Holds the per-task archive of distinct proven designs |
+| `rtlbench/rollout.py` | One round: sample a group per task, prove and reward each sample, update the archive, write Halo offline-GRPO rows. Half the samples see the best design so far and are asked to beat it |
+| `rtlbench/teacher.py` | Verified rewrites from a teacher model under five strategy prompts (comparison arm, not used by the unsupervised loop) |
+| `scripts/stub_server.py` | Fake model server for free end-to-end tests of the rollout step |
+| `train/configs/*.yaml`, `train/modal_app.py` | Draft Halo configs (offline GRPO and SFT-on-own-wins, gpt-oss-20b LoRA) and Modal entry points. Not yet run |
+
+## Limits
+
+- Setup timing at the RTL level only. Hold violations depend on clock skew and are fixed in physical
+  design; an RTL rewrite scored by synthesis cannot see them.
+- Sequential tasks are feed-forward pipelines and simple accumulate loops. Designs whose equivalence
+  needs an arithmetic invariant (for example a carry-save accumulator) may come back unproven, which
+  scores zero.
+- Delay comes from ABC `stime` with no wire-load model, not a signoff timer.
+- Proofs time out on some wide XOR and popcount circuits; the generator drops those.
+- Open-source synthesis is weaker than commercial tools, so some of this
+  headroom would not exist in a commercial flow.

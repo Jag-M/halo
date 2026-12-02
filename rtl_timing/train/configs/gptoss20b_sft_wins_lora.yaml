@@ -1,0 +1,45 @@
+# Expert-iteration step: supervised fine-tuning on the model's own proven, faster rewrites
+# (and nothing else: no teacher or reference answers). gpt-oss-20b, LoRA, one GPU.
+# Template settings follow Halo's examples/sft/gptoss/gptoss-20b-multinode-ep.yaml.
+# UNTESTED until the first smoke run.
+
+model_name_or_path: openai/gpt-oss-20b
+model_init_kwargs:
+  output_router_logits: true
+  router_aux_loss_coef: 0.001
+
+dataset:
+- /mnt/halo/rounds/ROUND/sft_wins.jsonl          # {"messages": [system, user, assistant]} per proven win
+test_size: 0.02
+conversation_field: messages
+chat_template: jinja-templates/gpt-oss/gpt-oss-multiturn.jinja
+force_chat_template: true
+assistant_message_template: <|start|>assistant<|channel|>final<|message|>
+
+expert_parallel_size: 1
+packing: false
+
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_up_proj, down_proj]
+lora_modules_to_save: [embed_tokens, lm_head, router]
+merge_expert_lora_on_save: true
+
+max_length: 8192
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 2.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 16
+seed: 20261210
+
+output_dir: /mnt/halo/checkpoints/ROUND-sft
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+eval_strategy: "no"
+logging_steps: 1
+report_to: none
