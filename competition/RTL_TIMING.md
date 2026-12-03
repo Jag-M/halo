@@ -140,6 +140,18 @@ Per-sample win rate by family: shift_add_mul 0.95, popcount 0.86, normalize 0.78
 minmax 0.66, serial_shift 0.66, mac 0.62, abs_diff 0.59, prefix_scan 0.41, mod_const 0.40,
 pipeline 0.40, fir 0.23, retime 0.13, xor_network 0.05.
 
+## Training smoke test
+
+Six offline-GRPO steps of gpt-oss-20b with LoRA on one RTX PRO 6000 (HuggingFace Jobs), on the pilot's
+rollout file, nothing saved (`train/hf_smoke.sh`, `train/smoke/`):
+
+- One GPU holds the model: 42.8 GB of parameters on a 96 GB card, 2.04 B of 22.95 B parameters trainable.
+- Steady state is about 6,800 tokens per second, 3.3 s per step of 4 rows, after a 98 s first step.
+- Halo renders each rollout with the reasoning in the analysis channel and the rewrite in the final channel.
+- The recipe's FA4 attention does not run on this card; `flex_attention` with live sinks (`reset_sinks: false`) does.
+
+At that rate one epoch over round 0's 6,888 trainable rows (about 40 M tokens) takes roughly 100 minutes.
+
 ## Limits
 
 - Setup timing at the RTL level only. Hold violations depend on clock skew and are fixed in physical

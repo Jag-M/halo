@@ -2,10 +2,11 @@
 # Derived from Halo's examples/grpo/offline/gptoss/offline-grpo-gptoss-20b-gsm8k.yaml (EP=8, full fine-tune)
 # and the LoRA block of examples/grpo/environmental/gptoss/vllm/gptoss-20b-code-contests-lora-ep1.yaml.
 # UNTESTED until the first smoke run: single-GPU memory and the `thinking` field's rendering are the open points.
-# Blackwell only (B200): attention is pinned to FA4, which the Hopper image does not carry.
+# Smoke-test copy for one RTX PRO 6000.
 
 model_name_or_path: unsloth/gpt-oss-20b-BF16
-attn_implementation: flash_attention_4
+attn_implementation: flex_attention   # FA4 does not run on the RTX PRO 6000 (compute capability 12.x); flex carries live sinks
+reset_sinks: false                    # keep the pretrained sinks live and frozen, as the model was served for the rollouts
 model_init_kwargs:
   output_router_logits: true
 moe_balancing: none
