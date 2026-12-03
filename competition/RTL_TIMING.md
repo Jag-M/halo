@@ -106,6 +106,24 @@ State re-encoding (`fsm_encode`) has no headroom: synthesis already handles smal
 | `scripts/stub_server.py` | Fake model server for free end-to-end tests of the rollout step |
 | `train/configs/*.yaml`, `train/modal_app.py` | Draft Halo configs (offline GRPO and SFT-on-own-wins, gpt-oss-20b LoRA) and Modal entry points. Not yet run |
 
+## Round 0 rollouts (base gpt-oss-20b, no training yet)
+
+All 1,055 training tasks, 8 samples each at temperature 1.0, every sample proof-checked
+(`runs/round0/`, archive in `data/archive.json`):
+
+| Measure | Result |
+|---|---|
+| Samples proven faster | 3,474 of 8,440 (41%) |
+| Tasks solved at least once | 861 of 1,055 |
+| Groups with mixed rewards (usable by GRPO) | 861 of 1,055 |
+| Distinct proven designs archived | 1,982 |
+| Tasks where a sample beat the reference rewrite | 276 |
+| Mean completion tokens per sample | 5,656 |
+
+Per-sample win rate by family: shift_add_mul 0.95, popcount 0.86, normalize 0.78, ripple_arith 0.73,
+minmax 0.66, serial_shift 0.66, mac 0.62, abs_diff 0.59, prefix_scan 0.41, mod_const 0.40,
+pipeline 0.40, fir 0.23, retime 0.13, xor_network 0.05.
+
 ## Limits
 
 - Setup timing at the RTL level only. Hold violations depend on clock skew and are fixed in physical
