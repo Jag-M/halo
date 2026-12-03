@@ -106,6 +106,22 @@ State re-encoding (`fsm_encode`) has no headroom: synthesis already handles smal
 | `scripts/stub_server.py` | Fake model server for free end-to-end tests of the rollout step |
 | `train/configs/*.yaml`, `train/modal_app.py` | Draft Halo configs (offline GRPO and SFT-on-own-wins, gpt-oss-20b LoRA) and Modal entry points. Not yet run |
 
+## Base model on the eval set (the "before" number)
+
+gpt-oss-20b on all 279 eval items, one sample per item, temperature 1.0, 12,000-token limit, 3 seeds
+(`runs/eval-base/`):
+
+| | Seed 0 | Seed 1 | Seed 2 | Mean |
+|---|---|---|---|---|
+| Proven equivalent and faster | 52.7% | 55.2% | 52.0% | 53.3% |
+| Mean reward (share of reference gain, 0 if unproven) | 0.486 | 0.516 | 0.468 | 0.490 |
+| Completion tokens per answer | 5,281 | 5,517 | 5,116 | 5,305 |
+
+By tier: combinational 62%, sequential 31%. By family, lowest first: xor_network 0.11, retime 0.14,
+fir 0.29, pipeline 0.32, mod_const 0.35, prefix_scan 0.38, mac 0.67, minmax 0.70, abs_diff 0.73,
+serial_shift 0.77, normalize 0.85, ripple_arith 0.85, popcount 0.85, shift_add_mul 0.94.
+About 9-11% of answers contained no code, mostly from reaching the token limit while reasoning.
+
 ## Round 0 rollouts (base gpt-oss-20b, no training yet)
 
 All 1,055 training tasks, 8 samples each at temperature 1.0, every sample proof-checked
