@@ -1,0 +1,56 @@
+# Offline GRPO on proof-scored rollouts: gpt-oss-20b, LoRA, one GPU.
+# Derived from Halo's examples/grpo/offline/gptoss/offline-grpo-gptoss-20b-gsm8k.yaml (EP=8, full fine-tune)
+# and the LoRA block of examples/grpo/environmental/gptoss/vllm/gptoss-20b-code-contests-lora-ep1.yaml.
+# UNTESTED until the first smoke run: single-GPU memory and the `thinking` field's rendering are the open points.
+# Smoke-test copy for one Modal B200 (FA4 carries the live sinks there).
+
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+attn_implementation: flash_attention_4
+reset_sinks: false                    # keep the pretrained sinks live and frozen, as the model was served for the rollouts
+model_init_kwargs:
+  output_router_logits: true
+moe_balancing: none
+
+expert_parallel_size: 1
+fp32_router: true
+
+dataset:
+- /mnt/halo/rounds/pilot0/offline_grpo.jsonl
+test_size: 0.02
+
+advantage_method: quantile_norm
+drop_degenerate_groups: true        # groups where every sample scored the same carry no signal
+loss_type: dapo
+initial_min_log_prob: -0.5
+kl_beta: 0.0
+
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_up_proj, down_proj]
+lora_modules_to_save: []
+merge_expert_lora_on_save: true     # each save is a full servable checkpoint for the next round's vLLM
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 1.0
+learning_rate: 2.0e-05              # LoRA; the shipped full fine-tune recipe uses 5e-6
+weight_decay: 0.0
+lr_scheduler_type: cosine
+warmup_steps: 10
+seed: 20261210
+
+max_prompt_length: 3072             # longest task prompt (improve prompts carry a second module)
+max_completion_length: 8192         # reasoning plus answer; must exceed the longest kept completion
+
+output_dir: /mnt/halo/checkpoints/smoke
+save_strategy: "no"
+save_total_limit: 1
+save_only_model: true
+eval_strategy: "no"
+logging_steps: 1
+report_to: none
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
