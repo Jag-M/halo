@@ -181,6 +181,25 @@ to compile rose from 22 to 71. Rank-centered advantages gave the slower half of 
 answers a negative weight, and the full-size negative update taught the model to avoid tokens of
 valid Verilog.
 
+## Run 3 (supervised training on the model's own proven wins)
+
+`rtlbench/wins.py` keeps up to three distinct proven rewrites per task from round 0 (1,512 rows over 794
+tasks, reasoning included); SFT with LoRA, learning rate 1e-4, 3 epochs, 279 steps on one Modal B200
+(`train/modal/r3_sft_wins.yaml`). The loss covers the whole row because Halo's completion-only masking
+skips the analysis channel. On the 279 eval items, one sample each, same serving setup as the base
+(`runs/eval-modal-r3/`):
+
+| | Base | Run 3 |
+|---|---|---|
+| Proven equivalent and faster | 50.9% (142) | 55.6% (155) |
+| Combinational / sequential | 56.5% / 36.7% | 61.5% / 40.5% |
+| Mean reward | 0.470 | 0.510 |
+| Completion tokens per answer | 5,332 | 4,171 |
+| Answers with no code | 33 | 9 |
+
+95 items changed outcome, 54 toward run 3 and 41 toward the base (two-sided sign test p = 0.22), so one
+seed does not establish the gain.
+
 ## Limits
 
 - Setup timing at the RTL level only. Hold violations depend on clock skew and are fixed in physical

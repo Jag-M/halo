@@ -1,6 +1,6 @@
 # Run 3: supervised fine-tuning on the base model's own proven wins from round 0 (rtlbench.wins), and nothing
 # else: no teacher answers, no losing answers. gpt-oss-20b, LoRA, one Modal B200.
-# The harmony template keeps each answer's reasoning in the analysis channel, so the loss starts there.
+# The harmony template keeps each answer's reasoning in the analysis channel.
 
 model_name_or_path: unsloth/gpt-oss-20b-BF16
 attn_implementation: flash_attention_4
@@ -15,7 +15,8 @@ test_size: 0.02
 conversation_field: messages
 chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
 force_chat_template: true
-assistant_message_template: <|start|>assistant<|channel|>analysis<|message|>
+train_on_completions_only: false   # Halo's completion-only masking skips the analysis channel (it ends in <|end|>),
+                                   # so the loss covers the whole row: prompt, reasoning and rewrite
 
 expert_parallel_size: 1
 packing: false
