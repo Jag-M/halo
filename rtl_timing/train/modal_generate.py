@@ -9,6 +9,7 @@ then stops the server. Fetch them with `modal volume get` and score with `rtlben
 from __future__ import annotations
 
 import subprocess
+import sys
 import time
 import urllib.request
 
@@ -18,7 +19,8 @@ MINUTES = 60
 app = modal.App("halo-rtl-generate")
 volume = modal.Volume.from_name("halo-rtl", create_if_missing=True, version=2)
 image = (
-    modal.Image.from_registry("public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0")
+    # The image has no `python` Modal recognizes, so Modal adds one for this file; `vllm` keeps its own interpreter.
+    modal.Image.from_registry("public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0", add_python="3.12")
     .entrypoint([])
     .env({"HF_HOME": "/mnt/halo/hf", "PYTHONPATH": "/opt/rtl", "VLLM_USE_V2_MODEL_RUNNER": "1"})
     .add_local_dir("../rtlbench", "/opt/rtl/rtlbench", copy=True)
@@ -45,13 +47,13 @@ def _serve(model: str) -> subprocess.Popen:
 
 @app.function(image=image, gpu="B200", cpu=8, volumes={"/mnt/halo": volume}, timeout=45 * MINUTES)
 def generate(models: str, data: str, out: str, seeds: str = "0", limit: int = 0, max_tokens: int = 12000,
-             temperature: float = 1.0, parallel: int = 64) -> None:
+             temperature: float = 1.0, parallel: int = 128) -> None:
     for spec in models.split(","):
         name, path = spec.split("=", 1)
         server = _serve(path)
         try:
             for seed in seeds.split(","):
-                cmd = ["python3", "-m", "rtlbench.baseline", "--phase", "generate", "--data", f"/mnt/halo/{data}",
+                cmd = [sys.executable, "-m", "rtlbench.baseline", "--phase", "generate", "--data", f"/mnt/halo/{data}",
                        "--out", f"/mnt/halo/{out}/{name}/seed{seed}", "--model", "policy",
                        "--base-url", "http://127.0.0.1:8000/v1", "--seed", seed, "--temperature", str(temperature),
                        "--max-tokens", str(max_tokens), "--parallel", str(parallel)]

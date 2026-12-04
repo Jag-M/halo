@@ -152,6 +152,25 @@ rollout file, nothing saved (`train/hf_smoke.sh`, `train/smoke/`):
 
 At that rate one epoch over round 0's 6,888 trainable rows (about 40 M tokens) takes roughly 100 minutes.
 
+## Round 1 (offline GRPO on round 0's rollouts)
+
+421 steps on one Modal B200 (20 minutes), LoRA on attention and expert projections, FA4 with live sinks
+(`train/modal/r1_offline_grpo.yaml`). Base and round 1 served by the same vLLM setup on one B200, one
+sample per item on the 279 eval items, temperature 1.0 (`runs/eval-modal-r1/`):
+
+| | Base | Round 1 |
+|---|---|---|
+| Proven equivalent and faster | 50.9% (142) | 51.6% (144) |
+| Mean reward | 0.470 | 0.474 |
+| Proven equivalent | 57.3% | 62.7% |
+| Completion tokens per answer | 5,332 | 2,940 |
+| Completion tokens on winning answers | 3,906 | 2,228 |
+| Answers cut off at the token limit | 32 | 4 |
+
+The success rate did not move (80 items changed outcome, 41 toward round 1 and 39 toward the base).
+Tokens per answer fell 45%. Round 1 also declines or returns the module unchanged more often on the
+hardest families (xor_network, retime).
+
 ## Limits
 
 - Setup timing at the RTL level only. Hold violations depend on clock skew and are fixed in physical
