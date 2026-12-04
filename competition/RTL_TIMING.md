@@ -171,6 +171,16 @@ The success rate did not move (80 items changed outcome, 41 toward round 1 and 3
 Tokens per answer fell 45%. Round 1 also declines or returns the module unchanged more often on the
 hardest families (xor_network, retime).
 
+## Run 2 (reweighted data, log-likelihood policy gradient): worse than the base
+
+Same round 0 rollouts, rebuilt by `rtlbench/reweight.py` (all wins, two losers per group, weak families
+repeated), offline GRPO with `policy_gradient_formulation: reinforce` and learning rate 5e-5
+(`train/modal/r2_reinforce.yaml`). On the 279 eval items, one sample each (`runs/eval-modal-r2/`):
+27.6% proven equivalent and faster, against 50.9% for the base and 51.6% for round 1; answers that fail
+to compile rose from 22 to 71. Rank-centered advantages gave the slower half of each group's proven
+answers a negative weight, and the full-size negative update taught the model to avoid tokens of
+valid Verilog.
+
 ## Limits
 
 - Setup timing at the RTL level only. Hold violations depend on clock skew and are fixed in physical

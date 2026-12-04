@@ -1,4 +1,4 @@
-"""Run a Halo offline-GRPO job on one Modal B200. Config and data live on the Modal volume `halo-rtl`.
+"""Run a Halo training job (offline GRPO by default, `--method sft` for SFT) on one Modal B200. Config and data live on the Modal volume `halo-rtl`.
 
   modal volume put halo-rtl <config.yaml> /configs/<config.yaml>
   modal volume put halo-rtl <offline_grpo.jsonl> /rounds/<round>/offline_grpo.jsonl
@@ -32,19 +32,19 @@ image = (
 
 
 @app.function(image=image, gpu="B200", volumes={"/mnt/halo": volume}, timeout=30 * MINUTES)
-def smoke(config: str, extra: str = "") -> int:
-    return _launch(config, extra)
+def smoke(config: str, extra: str = "", method: str = "grpo/offline") -> int:
+    return _launch(config, extra, method)
 
 
 @app.function(image=image, gpu="B200", volumes={"/mnt/halo": volume}, timeout=60 * MINUTES)
-def train(config: str, extra: str = "") -> int:
-    return _launch(config, extra)
+def train(config: str, extra: str = "", method: str = "grpo/offline") -> int:
+    return _launch(config, extra, method)
 
 
-def _launch(config: str, extra: str) -> int:
+def _launch(config: str, extra: str, method: str) -> int:
     for sub in ("hf/datasets", "tmp", "checkpoints"):
         subprocess.run(["mkdir", "-p", f"/mnt/halo/{sub}"], check=True)
-    cmd = ["halo", "launch", "grpo/offline", f"/mnt/halo/{config}", "-n", "1", "--", "--report_to=none",
+    cmd = ["halo", "launch", method, f"/mnt/halo/{config}", "-n", "1", "--", "--report_to=none",
            *shlex.split(extra)]
     code = subprocess.call(cmd, cwd="/workspace")
     volume.commit()
@@ -52,7 +52,7 @@ def _launch(config: str, extra: str) -> int:
 
 
 @app.local_entrypoint()
-def main(config: str, extra: str = "", full: bool = False) -> None:
-    code = (train if full else smoke).remote(config, extra)
+def main(config: str, extra: str = "", full: bool = False, method: str = "grpo/offline") -> None:
+    code = (train if full else smoke).remote(config, extra, method)
     if code != 0:
         raise SystemExit(code)
