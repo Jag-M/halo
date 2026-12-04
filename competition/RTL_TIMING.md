@@ -197,8 +197,18 @@ skips the analysis channel. On the 279 eval items, one sample each, same serving
 | Completion tokens per answer | 5,332 | 4,171 |
 | Answers with no code | 33 | 9 |
 
-95 items changed outcome, 54 toward run 3 and 41 toward the base (two-sided sign test p = 0.22), so one
-seed does not establish the gain.
+95 items changed outcome on that seed, 54 toward run 3 and 41 toward the base. Two more seeds each
+(`runs/eval-modal-seeds/`) confirm the direction:
+
+| Proven equivalent and faster | Seed 0 | Seed 1 | Seed 2 | Mean |
+|---|---|---|---|---|
+| Base | 50.9% | 50.9% | 49.8% | 50.5% |
+| Run 3 | 55.6% | 54.5% | 58.1% | 56.0% |
+
+Pooled over the three seeds: combinational 59.2% to 63.2%, sequential 28.7% to 38.0%, mean reward 0.464
+to 0.507. Of 266 item-seed pairs that changed outcome, 156 went toward run 3 and 110 toward the base.
+The largest family gains are mac (0.39 to 0.82), mod_const (0.32 to 0.51) and fir (0.19 to 0.35);
+retime, xor_network and prefix_scan did not improve.
 
 ## Limits
 

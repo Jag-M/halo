@@ -47,6 +47,7 @@ def check_one(args: tuple[dict, str, dict]) -> dict:
     text = gen.get("text", "")
     cand = prompt.extract(text)
     rec = {"id": task["id"], "family": task["family"], "variant": variant, "text": text,
+           "reasoning": gen.get("reasoning", ""),
            "tokens": gen.get("usage", {}).get("completion_tokens", 0), "finish": gen.get("finish")}
     if gen.get("error") or cand is None:
         return {**rec, "status": "no_code", "reward": 0.0}
