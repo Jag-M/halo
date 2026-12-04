@@ -247,8 +247,20 @@ with the fewest tokens is preferred. 2,700 rows (1,512 own, 1,188 teacher), 498 
 | Wrong function (proof failed) | 58 | 58 | 76 | 37 |
 | Completion tokens per answer | 5,332 | 4,171 | 2,290 | 3,205 |
 
-Against the base on the same seed, 83 items changed outcome: 58 toward run 5 and 25 toward the base
-(two-sided sign test p = 0.0004). One seed; not yet repeated.
+Against the base on the same seed, 83 items changed outcome: 58 toward run 5 and 25 toward the base.
+Two more seeds (`runs/eval-modal-seeds5/`) confirm it:
+
+| Proven equivalent and faster | Seed 0 | Seed 1 | Seed 2 | Mean |
+|---|---|---|---|---|
+| Base | 50.9% | 50.9% | 49.8% | 50.5% |
+| Run 3 (own wins) | 55.6% | 54.5% | 58.1% | 56.0% |
+| Run 5 (own wins plus teacher, full reasoning) | 62.7% | 61.7% | 61.3% | 61.9% |
+
+Pooled over three seeds, base to run 5: combinational 59.2% to 71.0%, sequential 28.7% to 38.8%, mean
+reward 0.464 to 0.570, completion tokens per answer about 4,800 to 3,200. Of 289 item-seed pairs that
+changed outcome, 192 went toward run 5. Largest family gains: mac 0.39 to 0.82, mod_const 0.32 to 0.60,
+fir 0.19 to 0.35, xor_network 0.09 to 0.24, minmax 0.69 to 0.83. Unchanged: retime (0.17), pipeline,
+normalize, shift_add_mul.
 
 ## Limits
 
