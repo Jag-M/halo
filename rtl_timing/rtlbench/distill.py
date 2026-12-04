@@ -46,15 +46,16 @@ def main() -> None:
     with open(a.out, "w") as out:
         if a.own:
             for line in open(a.own):
-                out.write(line)
+                row = json.loads(line)
+                row["source"] = "own"            # every row carries the same columns, or the loader refuses the file
+                row["messages"][-1].setdefault("thinking", "")
+                out.write(json.dumps(row) + "\n")
                 stats["own_rows"] += 1
         for tid, designs in best.items():
             task = tasks[tid]
             for r in sorted(designs.values(), key=lambda r: r["delay_ps"])[:a.per_task]:
                 answer = {"role": "assistant", "content": "```verilog\n" + r["code"].rstrip("\n") + "\n```"}
-                reasoning = r.get("reasoning") or approach(r["text"])
-                if reasoning:
-                    answer["thinking"] = reasoning
+                answer["thinking"] = r.get("reasoning") or approach(r["text"])
                 out.write(json.dumps({"messages": messages(task, None) + [answer], "task_id": tid,
                                       "family": task["family"], "source": r.get("model", "teacher")}) + "\n")
                 stats["teacher_rows"] += 1

@@ -210,6 +210,25 @@ to 0.507. Of 266 item-seed pairs that changed outcome, 156 went toward run 3 and
 The largest family gains are mac (0.39 to 0.82), mod_const (0.32 to 0.51) and fir (0.19 to 0.35);
 retime, xor_network and prefix_scan did not improve.
 
+## Run 4 (distillation: own wins plus proven teacher rewrites)
+
+`rtlbench/distill.py` adds proven rewrites from gpt-oss-120b to run 3's file: 951 combinational rows
+(with only a one-line approach as reasoning) and 431 sequential rows (with the teacher's full reasoning),
+2,894 rows in all. Same SFT settings as run 3, 534 steps (`train/modal/r4_sft_distill.yaml`). One sample
+per item on the 279 eval items (`runs/eval-modal-r4/`), against the same seed of the base and run 3:
+
+| | Base | Run 3 | Run 4 |
+|---|---|---|---|
+| Proven equivalent and faster | 50.9% | 55.6% | 54.1% |
+| Combinational / sequential | 56.5% / 36.7% | 61.5% / 40.5% | 57.0% / 46.8% |
+| retime, fir, prefix_scan, xor_network (88 items) | 20.5% | 25.0% | 38.6% |
+| The other ten families (191 items) | 64.9% | 69.6% | 61.3% |
+| Wrong function (proof failed) | 58 | 58 | 76 |
+| Completion tokens per answer | 5,332 | 4,171 | 2,290 |
+
+The teacher's designs nearly doubled the success rate on the four weakest families, and the families
+the model already handled got worse, with more wrong answers and less than half the reasoning tokens.
+
 ## Limits
 
 - Setup timing at the RTL level only. Hold violations depend on clock skew and are fixed in physical
