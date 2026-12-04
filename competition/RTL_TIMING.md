@@ -229,6 +229,27 @@ per item on the 279 eval items (`runs/eval-modal-r4/`), against the same seed of
 The teacher's designs nearly doubled the success rate on the four weakest families, and the families
 the model already handled got worse, with more wrong answers and less than half the reasoning tokens.
 
+## Run 5 (distillation with full reasoning in every row)
+
+As run 4, but every teacher row carries gpt-oss-120b's own reasoning: the combinational tasks were
+sampled again with the reasoning saved (1,112 of 1,965 answers proven faster), rows with under 300
+characters of reasoning are dropped, and among proven designs within 5% of the fastest the one reached
+with the fewest tokens is preferred. 2,700 rows (1,512 own, 1,188 teacher), 498 steps
+(`train/modal/r5_sft_distill.yaml`). One sample per item on the 279 eval items (`runs/eval-modal-r5/`):
+
+| | Base | Run 3 | Run 4 | Run 5 |
+|---|---|---|---|---|
+| Proven equivalent and faster | 50.9% | 55.6% | 54.1% | 62.7% |
+| Combinational / sequential | 56.5% / 36.7% | 61.5% / 40.5% | 57.0% / 46.8% | 70.0% / 44.3% |
+| retime, fir, prefix_scan, xor_network | 20.5% | 25.0% | 38.6% | 29.5% |
+| The other ten families | 64.9% | 69.6% | 61.3% | 78.0% |
+| Mean reward | 0.470 | 0.510 | 0.505 | 0.584 |
+| Wrong function (proof failed) | 58 | 58 | 76 | 37 |
+| Completion tokens per answer | 5,332 | 4,171 | 2,290 | 3,205 |
+
+Against the base on the same seed, 83 items changed outcome: 58 toward run 5 and 25 toward the base
+(two-sided sign test p = 0.0004). One seed; not yet repeated.
+
 ## Limits
 
 - Setup timing at the RTL level only. Hold violations depend on clock skew and are fixed in physical

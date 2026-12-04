@@ -1,0 +1,47 @@
+# Run 5: as run 4, but every teacher row carries the teacher's full reasoning (no one-line approaches)
+# (rtlbench.distill). Every row passed the equivalence proof. gpt-oss-20b, LoRA, one Modal B200.
+# The harmony template keeps each answer's reasoning in the analysis channel.
+
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+attn_implementation: flash_attention_4
+reset_sinks: false                 # keep the pretrained sinks live and frozen, as the model is served
+model_init_kwargs:
+  output_router_logits: true
+moe_balancing: none
+
+dataset:
+- /mnt/halo/rounds/r5/sft_distill.jsonl
+test_size: 0.02
+conversation_field: messages
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+train_on_completions_only: false   # Halo's completion-only masking skips the analysis channel (it ends in <|end|>),
+                                   # so the loss covers the whole row: prompt, reasoning and rewrite
+
+expert_parallel_size: 1
+packing: false
+
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_up_proj, down_proj]
+lora_modules_to_save: []
+merge_expert_lora_on_save: true
+
+max_length: 8192
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 3.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 10
+seed: 20261210
+
+output_dir: /mnt/halo/checkpoints/r5
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+eval_strategy: "no"
+logging_steps: 1
+report_to: none
