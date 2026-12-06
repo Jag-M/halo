@@ -274,7 +274,13 @@ eval items, 3 seeds each (`runs/eval-modal-report/`); neither model was trained 
 | Run 5 | 67.8% (122/180) | 64.4% (116/180) |
 
 The share of answers that are equivalent but not faster did not fall (retime: 0.27 to 0.33 for run 5),
-and run 5's wrong answers rose from 13% to 20%. The report is not used in training or evaluation.
+and run 5's wrong answers rose from 13% to 20%.
+
+The same question asked of the teacher: gpt-oss-120b on 100 weak-family training tasks (20 each of retime,
+fir, pipeline, xor_network, prefix_scan), 2 samples each (`runs/teacher-report-test/`): 41.0% proven faster
+without the report and 43.0% with it (82 and 86 of 200). The report does not help a model able to use it,
+so it is not used in training or evaluation. The test also shows the teacher's own limit on these
+families: retime 0.45, fir 0.40, pipeline 0.55, prefix_scan 0.50, xor_network 0.15.
 
 ## Limits
 
