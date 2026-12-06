@@ -285,6 +285,37 @@ def synth_timing(src: str, top: str, wd: Path | None = None, timeout: float = 24
             shutil.rmtree(wd, ignore_errors=True)
 
 
+def timing_report(src: str, top: str) -> str:
+    """One paragraph a designer would read off the flow: the critical path's delay, depth and end points."""
+    wd = Path(tempfile.mkdtemp(prefix="rtlb-"))
+    try:
+        res = synth_timing(src, top, wd)
+        if res.status != "ok" or not res.delay_ps:
+            return ""
+        log = (wd / "yosys.log").read_text(errors="replace")
+        ends = re.findall(r"Start-point = \S+ \((.*?)\)\.\s+End-point = \S+ \((.*?)\)\.", log)
+        levels = len(re.findall(r"ABC: Path\s+\d+ --", log)) - 1
+        clocked = "posedge" in strip_comments(src)
+        ports = set(re.findall(r"\b(?:input|output)\b[^;,)]*?(\w+)\s*(?=[,;)])", strip_comments(src)))
+
+        def name(raw: str, start: bool) -> str:
+            sig = raw.strip().lstrip("\\").replace(" ", "")
+            base = sig.split("[")[0]
+            if base in ports:
+                return f"{'input' if start else 'output'} `{sig}`"
+            if not clocked:
+                return f"internal signal `{sig}`" if not base.startswith("$") and base else "internal logic"
+            if base.startswith("$") or not base:
+                return "a register output" if start else "a register input"
+            return f"register `{sig}`" if start else f"the input of register `{sig}`"
+
+        where = f", from {name(ends[-1][0], True)} to {name(ends[-1][1], False)}" if ends else ""
+        return (f"Timing report for the module as given (same flow): critical path {res.delay_ps:.0f} ps "
+                f"through {max(levels, 1)} cell levels{where}.")
+    finally:
+        shutil.rmtree(wd, ignore_errors=True)
+
+
 _GOLD_CACHE: dict[str, Result] = {}
 
 

@@ -47,21 +47,24 @@ def _serve(model: str) -> subprocess.Popen:
 
 @app.function(image=image, gpu="B200", cpu=8, volumes={"/mnt/halo": volume}, timeout=45 * MINUTES)
 def generate(models: str, data: str, out: str, seeds: str = "0", limit: int = 0, max_tokens: int = 12000,
-             temperature: float = 1.0, parallel: int = 128) -> None:
+             temperature: float = 1.0, parallel: int = 128, modes: str = "blind") -> None:
     for spec in models.split(","):
         name, path = spec.split("=", 1)
         server = _serve(path)
         try:
-            for seed in seeds.split(","):
+            for mode, seed in [(m, s) for m in modes.split(",") for s in seeds.split(",")]:
+                sub = f"{name}/seed{seed}" if modes == "blind" else f"{name}/{mode}/seed{seed}"
                 cmd = [sys.executable, "-m", "rtlbench.baseline", "--phase", "generate", "--data", f"/mnt/halo/{data}",
-                       "--out", f"/mnt/halo/{out}/{name}/seed{seed}", "--model", "policy",
+                       "--out", f"/mnt/halo/{out}/{sub}", "--model", "policy",
                        "--base-url", "http://127.0.0.1:8000/v1", "--seed", seed, "--temperature", str(temperature),
                        "--max-tokens", str(max_tokens), "--parallel", str(parallel)]
                 if limit:
                     cmd += ["--limit", str(limit)]
+                if mode == "report":
+                    cmd += ["--with-report"]
                 started = time.time()
                 subprocess.check_call(cmd, cwd="/opt/rtl")
-                print(f"{name} seed {seed}: generated in {time.time() - started:.0f}s", flush=True)
+                print(f"{name} {mode} seed {seed}: generated in {time.time() - started:.0f}s", flush=True)
                 volume.commit()
         finally:
             server.terminate()
@@ -69,5 +72,5 @@ def generate(models: str, data: str, out: str, seeds: str = "0", limit: int = 0,
 
 
 @app.local_entrypoint()
-def main(models: str, data: str, out: str, seeds: str = "0", limit: int = 0) -> None:
-    generate.remote(models, data, out, seeds, limit)
+def main(models: str, data: str, out: str, seeds: str = "0", limit: int = 0, modes: str = "blind") -> None:
+    generate.remote(models, data, out, seeds, limit, modes=modes)

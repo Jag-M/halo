@@ -99,6 +99,7 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=4, help="checker processes")
     ap.add_argument("--no-think", action="store_true", help="append Qwen's /no_think switch")
     ap.add_argument("--phase", choices=["all", "generate", "check"], default="all")
+    ap.add_argument("--with-report", action="store_true", help="append each item's timing report to the prompt")
     ap.add_argument("--use-ref", action="store_true", help="score the reference rewrites instead of a model (self-test)")
     a = ap.parse_args()
     items = [json.loads(l) for l in open(a.data)]
@@ -119,7 +120,8 @@ def main() -> None:
 
             def run(it: dict) -> dict:
                 t = time.time()
-                r = chat(a.base_url, key, a.model, prompt.build(it["naive"], a.no_think, it.get("sequential", False), it.get("latency", 0)), a.max_tokens,
+                r = chat(a.base_url, key, a.model, prompt.build(it["naive"], a.no_think, it.get("sequential", False), it.get("latency", 0),
+                                      it.get("report", "") if a.with_report else ""), a.max_tokens,
                          None if a.temperature < 0 else a.temperature, a.seed, token_param=a.token_param)
                 return {"id": it["id"], "seconds": round(time.time() - t, 1), **r}
 

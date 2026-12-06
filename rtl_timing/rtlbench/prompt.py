@@ -46,12 +46,15 @@ ADD_LATENCY = ("Add exactly {n} cycle{s} of latency: after reset, every output m
                "produced {n} cycle{s} earlier. Reset is asserted once, at the start.")
 
 
-def build(naive: str, no_think: bool = False, sequential: bool = False, latency: int = 0) -> list[dict]:
+def build(naive: str, no_think: bool = False, sequential: bool = False, latency: int = 0,
+          report: str = "") -> list[dict]:
     if sequential:
         rule = ADD_LATENCY.format(n=latency, s="" if latency == 1 else "s") if latency else SAME_LATENCY
         user = SEQ_TASK.format(naive=naive, timing_rule=rule)
     else:
         user = TASK.format(naive=naive)
+    if report:
+        user += "\n\n" + report
     if no_think:
         user += "\n/no_think"
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]

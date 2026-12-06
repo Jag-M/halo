@@ -262,6 +262,20 @@ changed outcome, 192 went toward run 5. Largest family gains: mac 0.39 to 0.82, 
 fir 0.19 to 0.35, xor_network 0.09 to 0.24, minmax 0.69 to 0.83. Unchanged: retime (0.17), pipeline,
 normalize, shift_add_mul.
 
+## Timing report in the prompt: no benefit at inference
+
+`checker.timing_report` writes one line from the scoring flow (critical-path delay, cell levels, start and
+end point); `baseline --with-report` appends it to the prompt. Base and run 5, with and without it, on 60
+eval items, 3 seeds each (`runs/eval-modal-report/`); neither model was trained with the report.
+
+| Proven equivalent and faster | Without report | With report |
+|---|---|---|
+| Base | 52.8% (95/180) | 51.1% (92/180) |
+| Run 5 | 67.8% (122/180) | 64.4% (116/180) |
+
+The share of answers that are equivalent but not faster did not fall (retime: 0.27 to 0.33 for run 5),
+and run 5's wrong answers rose from 13% to 20%. The report is not used in training or evaluation.
+
 ## Limits
 
 - Setup timing at the RTL level only. Hold violations depend on clock skew and are fixed in physical
