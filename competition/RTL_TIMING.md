@@ -473,9 +473,66 @@ One sample per item on the 279 eval items, seed 0 (`runs/eval-modal-m1/`):
 | xor_network (22) | 0.00 | 0.05 |
 
 Every M1 answer opens with its `Approach:` line and ends normally, and none repeats a training answer
-(compared with the module name removed). This is one seed. The two tracks are sampled at different
-temperatures, each at its model's recommended setting, so M1's 67.4% and gpt-oss run 5's 61.9% are not a
-like-for-like comparison.
+(compared with the module name removed).
+
+Two more seeds on the eval set, and the same two seeds on the 143 development items, which no training or
+selection step has seen (`scripts/m1_confirm.sh`, `runs/eval-modal-m1c/`):
+
+| Proven equivalent and faster | Seed 0 | Seed 1 | Seed 2 | Mean |
+|---|---|---|---|---|
+| Base Ministral 3 14B, eval (279) | 12.2% | 14.7% | 13.3% | 13.4% |
+| M1, eval (279) | 67.4% | 72.4% | 72.8% | 70.8% |
+| Base, development set (143) | | 5.6% | 4.9% | 5.2% |
+| M1, development set (143) | | 64.3% | 64.3% | 64.3% |
+
+Pooled over the three eval seeds, M1 is at 73.8% on combinational and 63.3% on sequential items (base 18.3%
+and 0.8%), mean reward 0.685 against 0.130; 219 of the 279 items are solved in at least one seed and 172 in
+all three. By family: abs_diff 1.00, shift_add_mul 1.00, serial_shift 0.99, ripple_arith 0.93, minmax 0.90,
+pipeline 0.87, normalize 0.85, mac 0.76, popcount 0.76, prefix_scan 0.59, retime 0.55, mod_const 0.51,
+fir 0.42, xor_network 0.03.
+
+The development set is weighted toward the five weak families (100 of its 143 items), so its overall rate
+reads lower than the eval's; family by family it holds: pipeline 35/42, retime 31/42, prefix_scan 26/32,
+fir 18/42, xor_network 2/42, minmax 20/20, serial_shift 20/20, ripple_arith 18/18, mod_const 7/20,
+popcount 5/6, abs_diff 2/2 (two seeds pooled). The base proves 15 of those 286 answers.
+
+The two tracks are sampled at different temperatures, each at its model's recommended setting, so M1's
+70.8% and gpt-oss run 5's 61.9% are not a like-for-like comparison.
+
+### M1's general ability
+
+The same 564 questions as for gpt-oss, base Ministral against M1, temperature 0.05, three seeds
+(`runs/general-m/`):
+
+| Correct, mean of 3 seeds | Base | M1 | Difference (95% interval over items) |
+|---|---|---|---|
+| MMLU (200) | 77.7% | 75.5% | -2.2 (-6.3 to +2.0) |
+| GSM8K (200) | 95.2% | 90.7% | -4.5 (-8.2 to -0.8) |
+| HumanEval (164) | 84.6% | 83.5% | -1.0 (-6.1 to +4.1) |
+| All 564 | 85.9% | 83.2% | -2.7 (-5.1 to -0.2) |
+| Completion tokens per answer | 191 | 138 | |
+
+M1 opens 1,681 of its 1,692 general answers with a one-line `Approach:`, which the base never does. On a
+word problem it states a plan in a sentence and the answer, in place of the worked steps, and is wrong more
+often. Knowledge and Python are within noise. The short format has to stay tied to the timing task: the
+next run mixes in the base model's own answers to ordinary questions.
+
+## gpt-oss at a lower temperature: no gain
+
+Ministral is evaluated almost deterministically and gpt-oss at temperature 1.0, where run 5 solves 82% of
+the items within three tries and 62% on one. Base and run 5 on the eval set at temperature 0.2, seed 0
+(`runs/eval-modal-t02/`):
+
+| Proven equivalent and faster, seed 0 | Temperature 1.0 | Temperature 0.2 |
+|---|---|---|
+| Base | 50.9% | 35.5% |
+| Run 5 | 62.7% | 60.9% |
+| Run 5, the five weak families (111) | 37 | 44 |
+| Run 5, the other nine families (168) | 138 | 126 |
+| Run 5, completion tokens per answer | 3,205 | 2,129 |
+
+The base stops answering: 86 of its 279 replies reach the token limit while still reasoning. Run 5 is
+steadier, gains on the weak families and loses more on the strong ones. The eval stays at 1.0 for gpt-oss.
 
 ## Limits
 

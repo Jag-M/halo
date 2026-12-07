@@ -26,11 +26,17 @@ image = (
 )
 
 
-def _serve(model: str) -> subprocess.Popen:
+SERVE_FLAGS = {      # as in modal_generate.py
+    "gptoss": ["--moe-backend", "triton", "--reasoning-parser-plugin", "/opt/gpt_oss_reasoning_parser.py",
+               "--reasoning-parser", "openai_gptoss"],
+    "mistral": ["--config-format", "hf", "--load-format", "hf", "--tokenizer-mode", "hf"],
+}
+
+
+def _serve(model: str, family: str = "gptoss") -> subprocess.Popen:
     server = subprocess.Popen([
         "vllm", "serve", model, "--served-model-name", "policy", "--port", "8000", "--dtype", "auto",
-        "--gpu-memory-utilization", "0.90", "--max-model-len", "16384", "--moe-backend", "triton",
-        "--reasoning-parser-plugin", "/opt/gpt_oss_reasoning_parser.py", "--reasoning-parser", "openai_gptoss",
+        "--gpu-memory-utilization", "0.90", "--max-model-len", "16384", *SERVE_FLAGS[family],
     ])
     for _ in range(180):
         if server.poll() is not None:
@@ -45,16 +51,18 @@ def _serve(model: str) -> subprocess.Popen:
 
 
 @app.function(image=image, gpu="B200", cpu=8, volumes={"/mnt/halo": volume}, timeout=30 * MINUTES)
-def generate(models: str, data: str, out: str, seeds: str = "0", max_tokens: int = 6000, parallel: int = 192) -> None:
+def generate(models: str, data: str, out: str, seeds: str = "0", max_tokens: int = 6000, parallel: int = 192,
+             family: str = "gptoss", temperature: float = 1.0) -> None:
     for spec in models.split(","):
         name, path = spec.split("=", 1)
-        server = _serve(path)
+        server = _serve(path, family)
         try:
             for seed in seeds.split(","):
                 started = time.time()
                 subprocess.check_call([sys.executable, "-m", "rtlbench.general", "--phase", "generate",
                                        "--data", f"/mnt/halo/{data}", "--out", f"/mnt/halo/{out}/{name}/seed{seed}",
-                                       "--seed", seed, "--max-tokens", str(max_tokens), "--parallel", str(parallel)],
+                                       "--seed", seed, "--max-tokens", str(max_tokens), "--parallel", str(parallel),
+                                       "--temperature", str(temperature)],
                                       cwd="/opt/rtl")
                 print(f"{name} seed {seed}: generated in {time.time() - started:.0f}s", flush=True)
                 volume.commit()
@@ -64,5 +72,5 @@ def generate(models: str, data: str, out: str, seeds: str = "0", max_tokens: int
 
 
 @app.local_entrypoint()
-def main(models: str, data: str, out: str, seeds: str = "0") -> None:
-    generate.remote(models, data, out, seeds)
+def main(models: str, data: str, out: str, seeds: str = "0", family: str = "gptoss", temperature: float = 1.0) -> None:
+    generate.remote(models, data, out, seeds, family=family, temperature=temperature)
