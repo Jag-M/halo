@@ -21,6 +21,7 @@ Otherwise the share of the known-achievable delay gain it recovered
 | `rtlbench/families.py` | 22 parameterized task families (17 combinational, 5 sequential), each with a slow module and a fast reference |
 | `rtlbench/generate.py` | Builds a dataset: proves slow == reference, measures both, keeps items with headroom, dedups by structure |
 | `rtlbench/baseline.py` | Runs any OpenAI-compatible model over a dataset and scores it |
+| `rtlbench/general.py` | General-ability check: 564 public non-Verilog questions (MMLU, GSM8K, HumanEval) for base against tuned |
 | `tests/test_checker.py` | 32 tests: correct rewrites accepted, and every cheat I could think of refused, for both tiers |
 | `data/eval_all.jsonl` | 279 eval items: 200 combinational (`eval.jsonl`, seed 2026) and 79 sequential (`eval_seq.jsonl`, seed 2027), each with at least 15% proven headroom |
 | `data/train_all.jsonl` | 1,055 training tasks (655 combinational, 400 sequential); none shares a structure with an eval item |
@@ -392,6 +393,29 @@ families:
   (2,387 to 2,467).
 
 Run 5 remains the best checkpoint.
+
+## General-ability check: base against run 5
+
+Does the tuned model still answer ordinary questions as well as the base? `rtlbench/general.py` asks 564
+public questions that have nothing to do with Verilog, with no system prompt: 200 MMLU multiple-choice
+questions (every 70th row of the test split, all 57 subjects), the first 200 GSM8K word problems, and all
+164 HumanEval Python functions, scored by running their unit tests. Both models are served as in the timing
+eval, temperature 1.0, three seeds each (`scripts/general_check.sh`, `runs/general/`).
+
+| Correct, mean of 3 seeds | Base | Run 5 | Difference (95% interval over items) |
+|---|---|---|---|
+| MMLU (200) | 79.3% | 80.8% | +1.5 (-1.0 to +4.0) |
+| GSM8K (200) | 96.5% | 94.7% | -1.8 (-3.3 to -0.5) |
+| HumanEval (164) | 96.3% | 95.5% | -0.8 (-2.6 to +0.8) |
+| All 564 | 90.4% | 90.0% | |
+| Replies in the form the question asked for | 98.8% | 95.7% | |
+| Completion tokens per answer | 496 | 425 | |
+
+Knowledge and Python coding are unchanged within noise. Two small changes are real: run 5 loses about two
+points on arithmetic word problems, and it follows a requested answer format less often. On MMLU it ends
+with the `Answer: X` line 90% of the time against the base's 97%, otherwise replying with the bare letter;
+a scorer that insists on the exact line would read that as 74.7% against 77.8%. Run 5 also reasons about a
+fifth less on every suite, the same token saving it shows on the timing tasks.
 
 ## Limits
 
