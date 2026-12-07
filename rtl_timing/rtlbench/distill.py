@@ -6,6 +6,9 @@
 A teacher row keeps its reasoning (or, failing that, its written derivation or one-line approach) and
 its proven module as the answer. Per task it keeps up to --per-task distinct teacher designs, fastest
 first, plus the fastest proven design from each --extra file. Every row was proof-checked.
+
+--written builds the file for a student with no reasoning channel (Ministral 3): the answer is the teacher's
+short written explanation, then the module.
 """
 from __future__ import annotations
 
@@ -33,9 +36,17 @@ def thinking(r: dict) -> str:
     return r.get("reasoning") or derivation(r.get("text", "")) or approach(r.get("text", ""))
 
 
-def sft_row(task: dict, r: dict) -> dict:
-    answer = {"role": "assistant", "content": "```verilog\n" + r["code"].rstrip("\n") + "\n```",
-              "thinking": thinking(r)}
+def written(r: dict) -> str:
+    """The short explanation the teacher wrote in its visible answer: its `Approach:` line or its derivation."""
+    return approach(r.get("text", "")) or derivation(r.get("text", ""))
+
+
+def sft_row(task: dict, r: dict, as_text: bool = False) -> dict:
+    code = "```verilog\n" + r["code"].rstrip("\n") + "\n```"
+    if as_text:      # a student with no reasoning channel: the explanation is part of the answer itself
+        answer = {"role": "assistant", "content": f"Approach: {written(r)}\n\n{code}"}
+    else:
+        answer = {"role": "assistant", "content": code, "thinking": thinking(r)}
     return {"messages": messages(task, None) + [answer], "task_id": task["id"],
             "family": task["family"], "source": r.get("model", "teacher")}
 
@@ -52,8 +63,15 @@ def main() -> None:
     ap.add_argument("--min-thinking", type=int, default=0,
                     help="drop teacher rows whose reasoning is shorter than this many characters")
     ap.add_argument("--max-tokens", type=int, default=7000, help="drop teacher answers longer than this")
+    ap.add_argument("--written", action="store_true", help="for a student with no reasoning channel: each answer is "
+                    "`Approach: <the teacher's written explanation>` then the module, with no `thinking` field; "
+                    "--min-thinking then applies to that explanation")
+    ap.add_argument("--extra-max-lines", type=int, default=0, help="keep an --extra design only if its module has at "
+                    "most this many lines (0: no limit)")
+    ap.add_argument("--extra-no-functions", action="store_true", help="skip --extra designs that use a Verilog function")
     a = ap.parse_args()
     tasks = {json.loads(l)["id"]: json.loads(l) for l in open(a.tasks)}
+    explain = written if a.written else thinking
     best: dict[str, dict[str, dict]] = collections.defaultdict(dict)
     stats_dropped = [0]
     for path in a.teacher.split(","):
@@ -61,7 +79,7 @@ def main() -> None:
             r = json.loads(line)
             if not r.get("improved") or not r.get("code") or r["id"] not in tasks:
                 continue
-            if len(thinking(r)) < a.min_thinking or (r.get("tokens") or 0) > a.max_tokens:
+            if len(explain(r)) < a.min_thinking or (r.get("tokens") or 0) > a.max_tokens:
                 stats_dropped[0] += 1
                 continue
             sig = f"{r.get('gates')}/{r['delay_ps']:.1f}/{(r.get('area') or 0):.1f}"
@@ -84,7 +102,7 @@ def main() -> None:
             # among designs within 5% of the fastest, the one reached with the least reasoning comes first
             order = sorted(designs.values(), key=lambda r: (r["delay_ps"] > 1.05 * fastest, r.get("tokens") or 0, r["delay_ps"]))
             for r in order[:a.per_task]:
-                out.write(json.dumps(sft_row(task, r)) + "\n")
+                out.write(json.dumps(sft_row(task, r, a.written)) + "\n")
                 stats["teacher_rows"] += 1
                 stats[f"teacher:{task['family']}"] += 1
             stats["teacher_tasks"] += 1
@@ -96,13 +114,17 @@ def main() -> None:
                 r = json.loads(line)
                 if not r.get("improved") or not r.get("code") or r["id"] not in tasks:
                     continue
-                if len(thinking(r)) < a.min_thinking:
+                if len(explain(r)) < a.min_thinking:
                     stats_dropped[0] += 1
+                    continue
+                if a.extra_no_functions and re.search(r"\bfunction\b", r["code"]):
+                    continue
+                if a.extra_max_lines and r["code"].count("\n") > a.extra_max_lines:
                     continue
                 if r["id"] not in top or r["delay_ps"] < top[r["id"]]["delay_ps"]:
                     top[r["id"]] = r
             for tid, r in top.items():
-                out.write(json.dumps(sft_row(tasks[tid], r)) + "\n")
+                out.write(json.dumps(sft_row(tasks[tid], r, a.written)) + "\n")
                 stats["extra_rows"] += 1
                 stats[f"extra:{tasks[tid]['family']}"] += 1
     stats["teacher_rows_dropped_by_filters"] = stats_dropped[0]

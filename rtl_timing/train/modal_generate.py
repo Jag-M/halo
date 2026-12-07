@@ -27,11 +27,19 @@ image = (
 )
 
 
-def _serve(model: str) -> subprocess.Popen:
+# How each family is served. Ministral 3 goes through vLLM's HF route for the Hub release and for a merged export
+# alike, with the window at the tower's 16,384-token scale start (Halo's rollout-server notes).
+SERVE_FLAGS = {
+    "gptoss": ["--moe-backend", "triton", "--reasoning-parser-plugin", "/opt/gpt_oss_reasoning_parser.py",
+               "--reasoning-parser", "openai_gptoss"],
+    "mistral": ["--config-format", "hf", "--load-format", "hf", "--tokenizer-mode", "hf"],
+}
+
+
+def _serve(model: str, family: str = "gptoss") -> subprocess.Popen:
     server = subprocess.Popen([
         "vllm", "serve", model, "--served-model-name", "policy", "--port", "8000", "--dtype", "auto",
-        "--gpu-memory-utilization", "0.90", "--max-model-len", "16384", "--moe-backend", "triton",
-        "--reasoning-parser-plugin", "/opt/gpt_oss_reasoning_parser.py", "--reasoning-parser", "openai_gptoss",
+        "--gpu-memory-utilization", "0.90", "--max-model-len", "16384", *SERVE_FLAGS[family],
     ])
     for _ in range(180):
         if server.poll() is not None:
@@ -47,10 +55,10 @@ def _serve(model: str) -> subprocess.Popen:
 
 @app.function(image=image, gpu="B200", cpu=8, volumes={"/mnt/halo": volume}, timeout=45 * MINUTES)
 def generate(models: str, data: str, out: str, seeds: str = "0", limit: int = 0, max_tokens: int = 12000,
-             temperature: float = 1.0, parallel: int = 128, modes: str = "blind") -> None:
+             temperature: float = 1.0, parallel: int = 128, modes: str = "blind", family: str = "gptoss") -> None:
     for spec in models.split(","):
         name, path = spec.split("=", 1)
-        server = _serve(path)
+        server = _serve(path, family)
         try:
             for mode, seed in [(m, s) for m in modes.split(",") for s in seeds.split(",")]:
                 sub = f"{name}/seed{seed}" if modes == "blind" else f"{name}/{mode}/seed{seed}"
@@ -72,5 +80,6 @@ def generate(models: str, data: str, out: str, seeds: str = "0", limit: int = 0,
 
 
 @app.local_entrypoint()
-def main(models: str, data: str, out: str, seeds: str = "0", limit: int = 0, modes: str = "blind") -> None:
-    generate.remote(models, data, out, seeds, limit, modes=modes)
+def main(models: str, data: str, out: str, seeds: str = "0", limit: int = 0, modes: str = "blind",
+         family: str = "gptoss", temperature: float = 1.0) -> None:
+    generate.remote(models, data, out, seeds, limit, temperature=temperature, modes=modes, family=family)

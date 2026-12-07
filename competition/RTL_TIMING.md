@@ -417,6 +417,66 @@ with the `Answer: X` line 90% of the time against the base's 97%, otherwise repl
 a scorer that insists on the exact line would read that as 74.7% against 77.8%. Run 5 also reasons about a
 fifth less on every suite, the same token saving it shows on the timing tasks.
 
+## Ministral 3 14B (the `ft-mistral` track): run M1
+
+The same method on a second model, `mistralai/Ministral-3-14B-Instruct-2512-BF16` (Apache-2.0). It has no
+reasoning channel, so each training answer is `Approach: <short explanation>` followed by the module.
+
+- Data: `rtlbench.distill --written` keeps gpt-oss-120b's proven designs (up to two per task, with the
+  one-line approach it wrote) and the frontier tutor's designs that use no Verilog `function` and at most 80
+  lines, the filter run 6 called for. `data/m1/sft_written.jsonl`: 1,682 rows (1,512 and 170) over 945 of the
+  1,055 training tasks; none shares a structure with an eval or development item. gpt-oss-20b's own wins
+  carry no written explanation and are left out.
+- Training: Halo's Ministral 3 LoRA recipe on one Modal B200 (`train/modal/m1_sft_written.yaml`: BF16, LoRA
+  r=64 on the language model only, loss on the answer only, 3 epochs, 309 steps, 20 minutes). A dense model's
+  LoRA run saves only the adapter, so `train/modal_train.py --merge` folds it into the base afterwards.
+- Serving: vLLM's HF route for the Hub release and the merged model alike, 16,384-token window
+  (`train/modal_generate.py --family mistral`).
+- Temperature: 0.05 for base and tuned. Mistral's model card asks for a temperature below 0.1; at 1.0, the
+  setting gpt-oss is evaluated at, both the base and a six-step model drift into gibberish partway through
+  an answer (`scripts/mistral_smoke.sh`, `runs/m-smoke/`, against `runs/m-smoke-t0.05/`).
+
+```bash
+python3 -m rtlbench.distill --written --teacher data/teacher/samples.jsonl,data/teacher_comb_r/samples.jsonl,data/teacher_seq/samples.jsonl \
+  --extra data/teacher_frontier/samples.jsonl --extra-no-functions --extra-max-lines 80 --tasks data/train_all.jsonl \
+  --out data/m1/sft_written.jsonl --per-task 2 --min-thinking 20 --max-tokens 100000
+bash scripts/run_m1.sh      # train, merge, sample base and tuned on the eval set, proof-check
+```
+
+One sample per item on the 279 eval items, seed 0 (`runs/eval-modal-m1/`):
+
+| | Base Ministral 3 14B | M1 |
+|---|---|---|
+| Proven equivalent and faster | 12.2% (34) | 67.4% (188) |
+| Combinational / sequential | 17.0% / 0.0% | 72.0% / 55.7% |
+| Mean reward | 0.123 | 0.651 |
+| Proven equivalent | 19.7% | 71.7% |
+| Wrong function (proof failed) | 182 | 58 |
+| Does not pass lint | 33 | 10 |
+| Completion tokens per answer | 1,670 | 620 |
+
+| Family (items) | Base | M1 |
+|---|---|---|
+| abs_diff (11) | 0.00 | 1.00 |
+| serial_shift (26) | 0.19 | 1.00 |
+| shift_add_mul (17) | 0.65 | 1.00 |
+| ripple_arith (24) | 0.00 | 0.92 |
+| minmax (29) | 0.45 | 0.90 |
+| pipeline (23) | 0.00 | 0.83 |
+| normalize (13) | 0.00 | 0.77 |
+| popcount (11) | 0.27 | 0.73 |
+| prefix_scan (21) | 0.10 | 0.57 |
+| mac (11) | 0.00 | 0.55 |
+| retime (22) | 0.00 | 0.45 |
+| mod_const (26) | 0.00 | 0.42 |
+| fir (23) | 0.00 | 0.39 |
+| xor_network (22) | 0.00 | 0.05 |
+
+Every M1 answer opens with its `Approach:` line and ends normally, and none repeats a training answer
+(compared with the module name removed). This is one seed. The two tracks are sampled at different
+temperatures, each at its model's recommended setting, so M1's 67.4% and gpt-oss run 5's 61.9% are not a
+like-for-like comparison.
+
 ## Limits
 
 - Setup timing at the RTL level only. Hold violations depend on clock skew and are fixed in physical
