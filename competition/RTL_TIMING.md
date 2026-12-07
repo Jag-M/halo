@@ -24,6 +24,7 @@ Otherwise the share of the known-achievable delay gain it recovered
 | `tests/test_checker.py` | 32 tests: correct rewrites accepted, and every cheat I could think of refused, for both tiers |
 | `data/eval_all.jsonl` | 279 eval items: 200 combinational (`eval.jsonl`, seed 2026) and 79 sequential (`eval_seq.jsonl`, seed 2027), each with at least 15% proven headroom |
 | `data/train_all.jsonl` | 1,055 training tasks (655 combinational, 400 sequential); none shares a structure with an eval item |
+| `data/dev.jsonl` | 143 development items for choosing between checkpoints without touching the eval set (seeds 2031 and 2032): 100 from the five weak families, 43 from minmax, mod_const, serial_shift, ripple_arith, popcount and abs_diff; none shares a structure with a training or eval item. normalize, shift_add_mul and mac have no unused structures left |
 | `data/survey*.jsonl` | Headroom survey across all families |
 
 ## Use
@@ -340,9 +341,57 @@ bash scripts/run6.sh        # upload, train on one Modal B200, sample seed 0 on 
 
 Every row's task is in `data/train_all.jsonl` and none shares a structure with an eval item. The recipe
 is run 5's (`train/modal/r6_sft_distill.yaml`: BF16 base, LoRA r=64, FA4 with live sinks, 3 epochs, same
-seed); only the data differs. The frontier rows' reasoning is much shorter than the other rows', and run 4
-showed that one-line reasoning teaches the model to stop reasoning, so tokens per answer and the strong
-families are the things to check in the result.
+seed); only the data differs. 591 steps, 29 minutes of training; training and
+sampling cost $5.19 on Modal.
+
+One sample per item on the 279 eval items (`runs/eval-modal-r6/`), against the same seed of the base and
+run 5:
+
+| | Base | Run 5 | Run 6 |
+|---|---|---|---|
+| Proven equivalent and faster | 50.9% (142) | 62.7% (175) | 58.8% (164) |
+| retime, pipeline, xor_network, fir, prefix_scan (111 items) | 27.9% | 33.3% | 31.5% |
+| The other nine families (168 items) | 66.1% | 82.1% | 76.8% |
+| Mean reward | 0.470 | 0.584 | 0.550 |
+| Wrong function (proof failed) | 58 | 37 | 48 |
+| Does not pass lint | 22 | 16 | 39 |
+| Completion tokens per answer | 5,332 | 3,205 | 3,091 |
+
+| Family (items) | Base | Run 5 | Run 6 |
+|---|---|---|---|
+| fir (23) | 0.26 | 0.39 | 0.17 |
+| pipeline (23) | 0.57 | 0.48 | 0.48 |
+| retime (22) | 0.14 | 0.23 | 0.27 |
+| xor_network (22) | 0.05 | 0.18 | 0.14 |
+| prefix_scan (21) | 0.38 | 0.38 | 0.52 |
+| mac (11) | 0.64 | 0.91 | 0.55 |
+| mod_const (26) | 0.23 | 0.50 | 0.65 |
+| minmax (29) | 0.66 | 0.90 | 0.83 |
+| serial_shift (26) | 0.73 | 0.85 | 0.81 |
+| ripple_arith (24) | 0.71 | 0.88 | 0.83 |
+| popcount (11) | 0.91 | 0.91 | 0.82 |
+| normalize (13) | 0.85 | 0.92 | 0.77 |
+| shift_add_mul (17) | 0.94 | 1.00 | 0.88 |
+| abs_diff (11) | 0.55 | 0.64 | 0.64 |
+
+Run 6 is behind run 5 (97 items changed outcome, 43 toward run 6 and 54 toward run 5), so it was not
+repeated on more seeds. The 508 added rows did not lift the five families they were bought for, except
+prefix_scan. Tokens per answer did not collapse overall, but the cause is visible in the three sequential
+families:
+
+- The tutor's fir, pipeline and retime designs are a different kind of code from anything else in the
+  training file: a median of 101 to 126 lines against 34 to 52 for the student's own and gpt-oss-120b's
+  rows, and 255 of those 337 rows build their arithmetic by hand inside Verilog `function`s. Its
+  prefix_scan designs are short (median 20 lines) and use no functions, and that is the one family that
+  improved.
+- The student copied the style without being able to carry it out. Eval answers that use a `function`
+  rose from 25 to 57; 20 of those 57 fail lint and 32% are proven faster, against 66% for run 6's answers
+  without one. Lint failures on fir, pipeline and retime went from 3 to 23.
+- On those three families the reasoning also shrank, from 4,238 to 3,320 tokens per answer, as the
+  760-character derivations suggested it would. The other nine families' token counts did not move
+  (2,387 to 2,467).
+
+Run 5 remains the best checkpoint.
 
 ## Limits
 
