@@ -428,7 +428,7 @@ reasoning channel, so each training answer is `Approach: <short explanation>` fo
   1,055 training tasks; none shares a structure with an eval or development item. gpt-oss-20b's own wins
   carry no written explanation and are left out.
 - Training: Halo's Ministral 3 LoRA recipe on one Modal B200 (`train/modal/m1_sft_written.yaml`: BF16, LoRA
-  r=64 on the language model only, loss on the answer only, 3 epochs, 309 steps, 20 minutes). A dense model's
+  r=64 on the language model only, loss on the answer only, 3 epochs, 309 steps, 15 minutes). A dense model's
   LoRA run saves only the adapter, so `train/modal_train.py --merge` folds it into the base afterwards.
 - Serving: vLLM's HF route for the Hub release and the merged model alike, 16,384-token window
   (`train/modal_generate.py --family mistral`).
