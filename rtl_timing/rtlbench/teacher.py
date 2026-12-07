@@ -33,12 +33,21 @@ VARIANTS = {
     "area_free": ("\n\nArea does not matter here. Spend as much logic as you need (duplication, precomputation, wide "
                   "parallel structures) to make the critical path as short as possible."),
     "area_tight": "\n\nKeep the area at or below the original while shortening the critical path as much as you can.",
+    "derivation": "",
 }
+
+# For a teacher whose own reasoning is not returned: it writes the derivation out, and that text is what
+# the student later learns as its reasoning.
+DERIVATION = ("\n\nBefore the code, write a short derivation under the heading `Derivation:` (at most 150 words): "
+              "where the critical path is, how your rewrite shortens it, and why the behaviour is unchanged. For a "
+              "clocked module, say why every output still matches cycle for cycle after reset, or exactly the "
+              "stated number of cycles later when latency is added, including the reset values of any register you "
+              "add or move. Then give the module in one ```verilog code block.")
 
 
 def build(naive: str, variant: str, sequential: bool = False, latency: int = 0) -> list[dict]:
     msgs = prompt.build(naive, False, sequential, latency)
-    msgs[-1]["content"] += VARIANTS[variant] + FORMAT
+    msgs[-1]["content"] += DERIVATION if variant == "derivation" else VARIANTS[variant] + FORMAT
     return msgs
 
 
@@ -47,7 +56,7 @@ def check_one(args: tuple[dict, str, dict]) -> dict:
     text = gen.get("text", "")
     cand = prompt.extract(text)
     rec = {"id": task["id"], "family": task["family"], "variant": variant, "text": text,
-           "reasoning": gen.get("reasoning", ""),
+           "reasoning": gen.get("reasoning", ""), "error": (gen.get("error") or "")[:200],
            "tokens": gen.get("usage", {}).get("completion_tokens", 0), "finish": gen.get("finish")}
     if gen.get("error") or cand is None:
         return {**rec, "status": "no_code", "reward": 0.0}
@@ -86,6 +95,8 @@ def main() -> None:
     if path.exists():
         for l in open(path):
             r = json.loads(l)
+            if r.get("finish") is None and not r.get("tokens"):
+                continue                     # the request itself failed: sample it again
             done.add((r["id"], r["variant"], r.get("model", a.model)))
             if r.get("improved"):
                 solved.add(r["id"])
@@ -97,7 +108,8 @@ def main() -> None:
             for i in range(0, len(todo), a.batch):
                 chunk = todo[i:i + a.batch]
                 gens = list(tp.map(lambda t: chat(a.base_url, a.api_key, a.model, build(t["naive"], variant, t.get("sequential", False), t.get("latency", 0)),
-                                                  a.max_tokens, a.temperature, seed, token_param=a.token_param), chunk))
+                                                  a.max_tokens, None if a.temperature < 0 else a.temperature, seed,
+                                                  token_param=a.token_param), chunk))
                 for rec in pp.map(check_one, [(t, variant, g) for t, g in zip(chunk, gens)]):
                     rec["model"] = a.model
                     f.write(json.dumps(rec) + "\n")

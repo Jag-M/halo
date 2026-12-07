@@ -102,7 +102,7 @@ State re-encoding (`fsm_encode`) has no headroom: synthesis already handles smal
 |---|---|
 | `rtlbench/reward.py` | Reference-free reward: proven and faster, scored by log speedup, minus an area and a token charge, plus bonuses for a structurally new design and for beating the task's best so far. Holds the per-task archive of distinct proven designs |
 | `rtlbench/rollout.py` | One round: sample a group per task, prove and reward each sample, update the archive, write Halo offline-GRPO rows. Half the samples see the best design so far and are asked to beat it |
-| `rtlbench/teacher.py` | Verified rewrites from a teacher model under five strategy prompts (comparison arm, not used by the unsupervised loop) |
+| `rtlbench/teacher.py` | Verified rewrites from a teacher model under five strategy prompts, or with a short written derivation (`--variants derivation`) for tutors that hide their reasoning |
 | `scripts/stub_server.py` | Fake model server for free end-to-end tests of the rollout step |
 | `train/configs/*.yaml`, `train/modal_app.py` | Draft Halo configs (offline GRPO and SFT-on-own-wins, gpt-oss-20b LoRA) and Modal entry points. Not yet run |
 
@@ -281,6 +281,68 @@ fir, pipeline, xor_network, prefix_scan), 2 samples each (`runs/teacher-report-t
 without the report and 43.0% with it (82 and 86 of 200). The report does not help a model able to use it,
 so it is not used in training or evaluation. The test also shows the teacher's own limit on these
 families: retime 0.45, fir 0.40, pipeline 0.55, prefix_scan 0.50, xor_network 0.15.
+
+## A stronger tutor for the weak families
+
+Run 5's teacher, gpt-oss-120b, proves a faster design on fewer than half of the retime, fir, pipeline,
+prefix_scan and xor_network tasks, so the student sees few good demonstrations there. `rtlbench/teacher.py`
+gained a `derivation` variant for tutors that do not return their reasoning: the tutor writes a derivation
+of at most 150 words under a `Derivation:` heading (where the critical path is, how the rewrite shortens
+it, why the behaviour is unchanged), then the module. That text becomes the row's reasoning.
+
+Candidates on the same 60 weak-family training tasks (12 per family, `data/teacher_test60.jsonl`), one
+answer per task, every answer proof-checked (`scripts/frontier_check.sh`, `scripts/tutor_candidates.sh`,
+`scripts/tutor_retry.sh`). A request that returned nothing or ran out of tokens counts as a failure.
+
+| Tutor | Proven faster | fir | pipeline | prefix_scan | retime | xor_network | No answer |
+|---|---|---|---|---|---|---|---|
+| gpt-6.2-sol (OpenAI) | 50 / 60 (83%) | 8 | 11 | 11 | 10 | 10 | 0 |
+| DeepSeek V4 Pro (Nebius, failed requests sent again) | 39 / 60 (65%) | 5 | 11 | 8 | 9 | 6 | 14 |
+| Kimi K3.1 Pro (Nebius) | 23 / 60 (38%) | 0 | 5 | 12 | 4 | 2 | 37 |
+| GLM-5.4 (Nebius, failed requests sent again) | 23 / 60 (38%) | 1 | 8 | 10 | 4 | 0 | 37 |
+| DeepSeek V4.1 Flash (Nebius) | 13 / 60 (22%) | 0 | 1 | 10 | 0 | 2 | 46 |
+| gpt-oss-120b (two samples per task, per-sample rate) | 55 / 120 (46%) | 7 / 24 | 16 / 24 | 13 / 24 | 15 / 24 | 4 / 24 | |
+
+The open models lost most of their answers to requests that never returned or ran out of tokens, and DeepSeek V4 Pro stayed
+18 points behind after its failed requests were sent again, so gpt-6.2-sol was used for all 588
+weak-family training tasks, one answer each (`data/teacher_frontier/samples.jsonl`, about $21.80):
+
+| Family | Tasks | Proven faster |
+|---|---|---|
+| retime | 136 | 122 |
+| pipeline | 126 | 117 |
+| xor_network | 116 | 106 |
+| fir | 132 | 98 |
+| prefix_scan | 78 | 65 |
+| All | 588 | 508 (86%) |
+
+Of the 80 failures, 28 changed the function, 26 could not be proven, 15 were proven but not faster, 10
+did not pass lint and 1 timed out.
+
+## Run 6 (run 5's data plus the frontier tutor's designs)
+
+`rtlbench/distill.py --extra` adds the fastest proven design per task from an extra teacher file on top
+of the usual selection. Training file `data/r6/sft_distill.jsonl`, 3,208 rows:
+
+| Source | Rows | Reasoning in the row | Median length of the reasoning |
+|---|---|---|---|
+| The model's own proven wins (run 3's file) | 1,512 | its own | 10,400 characters |
+| gpt-oss-120b, proven, full reasoning (run 5's rows) | 1,188 | the teacher's own | 5,000 characters |
+| gpt-6.2-sol, one proven design per weak-family task | 508 | the written derivation | 760 characters |
+
+```bash
+python3 -m rtlbench.distill --own data/r3/sft_wins.jsonl \
+  --teacher data/teacher_comb_r/samples.jsonl,data/teacher_seq/samples.jsonl \
+  --extra data/teacher_frontier/samples.jsonl --tasks data/train_all.jsonl \
+  --out data/r6/sft_distill.jsonl --per-task 2 --min-thinking 300
+bash scripts/run6.sh        # upload, train on one Modal B200, sample seed 0 on the eval set, proof-check
+```
+
+Every row's task is in `data/train_all.jsonl` and none shares a structure with an eval item. The recipe
+is run 5's (`train/modal/r6_sft_distill.yaml`: BF16 base, LoRA r=64, FA4 with live sinks, 3 epochs, same
+seed); only the data differs. The frontier rows' reasoning is much shorter than the other rows', and run 4
+showed that one-line reasoning teaches the model to stop reasoning, so tokens per answer and the strong
+families are the things to check in the result.
 
 ## Limits
 

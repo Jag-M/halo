@@ -31,7 +31,7 @@ def chat(base_url: str, key: str, model: str, messages: list[dict], max_tokens: 
     req = urllib.request.Request(base_url.rstrip("/") + "/chat/completions", data=body,
                                  headers={"Content-Type": "application/json",
                                           "Authorization": f"Bearer {key}"})
-    for attempt in range(4):
+    for attempt in range(6):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 d = json.loads(r.read())
@@ -43,7 +43,8 @@ def chat(base_url: str, key: str, model: str, messages: list[dict], max_tokens: 
             err = f"HTTP {e.code}: {e.read()[:300]!r}"
         except Exception as e:  # noqa: BLE001 - report and retry
             err = repr(e)
-            time.sleep(2 * (attempt + 1))
+        # a rate limit needs a real pause; other failures retry quickly
+        time.sleep(20 * (attempt + 1) if "429" in err else 2 * (attempt + 1))
     return {"text": "", "usage": {}, "error": err}
 
 
