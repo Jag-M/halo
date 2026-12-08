@@ -556,8 +556,71 @@ items solved in at least one seed. By family on the eval set: abs_diff 1.00, rip
 serial_shift 0.97, minmax 0.93, shift_add_mul 0.92, normalize 0.85, popcount 0.82, pipeline 0.74, mac 0.73,
 retime 0.61, prefix_scan 0.56, fir 0.52, mod_const 0.37, xor_network 0.00.
 
-M2 is the Ministral checkpoint to carry forward: the same timing result as M1 with the base model's general
-ability intact.
+M2 keeps M1's timing result with the base model's general ability intact; M3 below builds on it.
+
+## Ministral run M3: one self-training round on M2
+
+M2's own proven answers, collected where they teach the most. Two ideas are borrowed from AlphaNIST
+(arXiv 2610.13354), which learns robot assembly from a binary success reward: spend experience on tasks
+solved only some of the time, and include starting points nearer to success.
+
+1. New tasks. 250 more training tasks for mod_const, fir, retime, prefix_scan and pipeline over their whole
+   size range (`data/m3/new_tasks.jsonl`, seed 2041; none shares a structure with a training, eval or
+   development item). With the 1,055 training tasks they form a pool of 1,305.
+2. First pass. One M2 answer per task at temperatures 0.05, 0.3 and 0.6, all proof-checked
+   (`scripts/m3_stage1.sh`): 70.4%, 67.4% and 64.8% proven faster, no drift into gibberish. 622 tasks are
+   solved at all three temperatures, 282 at two, 214 at one and 187 at none.
+3. Success-guided second pass. 2,076 more answers at temperature 0.6: four for each task solved once, three
+   for each solved twice, two for each never solved, none for the rest. 986 are proven faster, and 488 of
+   the 683 tasks sampled gain at least one new proven design.
+4. Training file. `rtlbench/selftrain.py` adds to M2's 1,969 rows up to two distinct proven designs for each
+   task M2 solves only some of the time, one for each new task it always solves, and none for training tasks
+   it always solves: 1,013 own rows (711 on training tasks, 302 on new ones), 2,982 rows in all
+   (`data/m3/sft_written.jsonl`). The build stops if any row's task shares a structure with an eval or
+   development item. Trained from the base model with M2's recipe (`train/modal/m3_sft_written.yaml`,
+   549 steps, 27 minutes). Stages 2 to 4 and the evaluation are `scripts/m3_stage2.sh`.
+
+One sample per item, temperature 0.05 (`runs/eval-modal-m3/`):
+
+| Proven equivalent and faster | Seed 0 | Seed 1 | Seed 2 | Mean |
+|---|---|---|---|---|
+| Base Ministral 3 14B, eval (279) | 12.2% | 14.7% | 13.3% | 13.4% |
+| M2, eval (279) | 68.5% | 72.0% | 68.8% | 69.8% |
+| M3, eval (279) | 86.0% | 86.4% | 85.3% | 85.9% |
+| M2, development set (143) | 67.8% | 69.9% | 67.8% | 68.5% |
+| M3, development set (143) | 80.4% | 80.4% | 83.2% | 81.4% |
+
+M3 minus M2 is +16.1 points on the eval set (95% interval over items +11.6 to +20.8) and +12.8 on the
+development set (+6.8 to +19.1). Pooled over M3's three eval seeds: combinational 85.8%, sequential 86.1%
+(M2: 72.2% and 63.7%), mean reward 0.822, 600 tokens per answer; 250 of the 279 items are solved in at
+least one seed and 227 in all three; wrong-function answers fall from 177 to 65 of 837. A winning answer
+recovers a median of 1.00 of the reference rewrite's gain, a median speed-up of 1.88x, and 204 of the 719
+wins are faster than the reference. No eval or development answer repeats a training answer (compared with
+the module name removed).
+
+| Family, eval (3 seeds) | M2 | M3 |
+|---|---|---|
+| xor_network | 0.00 | 0.59 |
+| mod_const | 0.37 | 0.87 |
+| retime | 0.61 | 0.88 |
+| mac | 0.73 | 1.00 |
+| fir | 0.52 | 0.71 |
+| pipeline | 0.74 | 0.93 |
+| normalize | 0.85 | 0.95 |
+| shift_add_mul | 0.92 | 1.00 |
+| popcount | 0.82 | 0.88 |
+| serial_shift | 0.97 | 1.00 |
+| prefix_scan | 0.56 | 0.57 |
+| abs_diff | 1.00 | 1.00 |
+| ripple_arith | 1.00 | 0.96 |
+| minmax | 0.93 | 0.86 |
+
+xor_network moves most: M2 solved none of its eval items, but solved 46 of the 116 training tasks at least
+once across the temperatures, and its own answers there share one recipe (each output bit as a fixed XOR of
+input bits, with the masks computed by constant functions at elaboration time) that carries over.
+
+General ability holds (`runs/general-m/`, three seeds): 86.3% of the 564 questions against the base's 85.9%
+and M2's 86.3%; GSM8K 96.7%, HumanEval 86.0%, MMLU 76.2% (base 95.2%, 84.6%, 77.7%).
 
 ## gpt-oss at a lower temperature: no gain
 

@@ -123,7 +123,8 @@ def main() -> None:
                 t = time.time()
                 r = chat(a.base_url, key, a.model, prompt.build(it["naive"], a.no_think, it.get("sequential", False), it.get("latency", 0),
                                       it.get("report", "") if a.with_report else ""), a.max_tokens,
-                         None if a.temperature < 0 else a.temperature, a.seed, token_param=a.token_param)
+                         None if a.temperature < 0 else a.temperature, it.get("seed", a.seed),   # an item may carry its own seed
+                         token_param=a.token_param)
                 return {"id": it["id"], "seconds": round(time.time() - t, 1), **r}
 
             with ThreadPoolExecutor(a.parallel) as ex, open(gen_path, "a") as f:

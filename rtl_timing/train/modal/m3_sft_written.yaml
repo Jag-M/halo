@@ -1,0 +1,43 @@
+# Ministral run 3: one self-training round on top of M2. The file is M2's rows plus M2's own proof-verified
+# answers (rtlbench.selftrain): tasks M2 solves only some of the time get up to two distinct proven designs,
+# new tasks it always solves get one, training tasks it always solves get none. Trained from the base model
+# with M2's recipe (train/modal/m2_sft_written.yaml).
+
+model_name_or_path: mistralai/Ministral-3-14B-Instruct-2512-BF16
+use_liger_kernel: false
+
+dataset:
+- /mnt/halo/rounds/m3/sft_written.jsonl
+test_size: 0.02
+conversation_field: messages
+# [/INST] immediately precedes the assistant content: the loss covers the answer only. Every row carries the
+# task's own system prompt, so the hub template's dated default prompt is never added.
+assistant_message_template: "[/INST]"
+
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+# the language model's projections only; a plain name list would also adapt the vision tower
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+max_length: 4096                    # the longest row is about 3,500 tokens
+packing: false
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 4      # 16 rows per step, as in the gpt-oss runs
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+num_train_epochs: 3.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 10
+seed: 20261210
+
+output_dir: /mnt/halo/checkpoints/m3
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+eval_strategy: "no"
+logging_steps: 1
+report_to: none
+dataloader_num_workers: 4
