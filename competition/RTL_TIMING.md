@@ -517,6 +517,48 @@ word problem it states a plan in a sentence and the answer, in place of the work
 often. Knowledge and Python are within noise. The short format has to stay tied to the timing task: the
 next run mixes in the base model's own answers to ordinary questions.
 
+## Ministral run M2: M1 plus replay rows
+
+M1's general-ability drop came from one habit, the one-line `Approach:` on every answer. M2 adds replay rows
+to M1's file: the base model's own answers to ordinary questions, with no system prompt, so the short format
+stays tied to the timing task (`rtlbench/replay.py`). The prompts are 400 first messages of English
+conversations in OpenAssistant/oasst1 (Apache-2.0), written by people; none is a question of the
+general-ability check. The base answered them at temperature 0.05, and 287 answers of at most 6,000
+characters are kept. `data/m2/sft_written.jsonl`: 1,969 rows (M1's 1,682 and the 287), same recipe as M1
+(`train/modal/m2_sft_written.yaml`, 18 minutes), all of it one command: `bash scripts/run_m2.sh`.
+
+General ability, three seeds each (`runs/general-m/`):
+
+| Correct, mean of 3 seeds | Base | M1 | M2 | M2 minus base (95% interval over items) |
+|---|---|---|---|---|
+| MMLU (200) | 77.7% | 75.5% | 77.7% | 0.0 (-4.2 to +4.2) |
+| GSM8K (200) | 95.2% | 90.7% | 95.7% | +0.5 (-2.2 to +3.2) |
+| HumanEval (164) | 84.6% | 83.5% | 85.6% | +1.0 (-3.5 to +5.5) |
+| All 564 | 85.9% | 83.2% | 86.3% | +0.5 (-1.8 to +2.7) |
+
+M2 answers knowledge and arithmetic questions as the base does, with no `Approach:` line; it keeps the line
+on the Python tasks and on every timing answer.
+
+The timing task, one sample per item, temperature 0.05 (`runs/eval-modal-m2/`):
+
+| Proven equivalent and faster | Seed 0 | Seed 1 | Seed 2 | Mean |
+|---|---|---|---|---|
+| Base, eval (279) | 12.2% | 14.7% | 13.3% | 13.4% |
+| M1, eval (279) | 67.4% | 72.4% | 72.8% | 70.8% |
+| M2, eval (279) | 68.5% | 72.0% | 68.8% | 69.8% |
+| M1, development set (143) | | 64.3% | 64.3% | 64.3% |
+| M2, development set (143) | 67.8% | 69.9% | 67.8% | 68.5% |
+
+M2 minus M1 is -1.1 points on the eval set (95% interval -5.0 to +3.0) and +4.5 on the development set
+over the seeds both have (-1.4 to +10.8): no measurable change on the timing task. Pooled over M2's three
+eval seeds: combinational 72.2%, sequential 63.7%, mean reward 0.679, 681 tokens per answer, 211 of 279
+items solved in at least one seed. By family on the eval set: abs_diff 1.00, ripple_arith 1.00,
+serial_shift 0.97, minmax 0.93, shift_add_mul 0.92, normalize 0.85, popcount 0.82, pipeline 0.74, mac 0.73,
+retime 0.61, prefix_scan 0.56, fir 0.52, mod_const 0.37, xor_network 0.00.
+
+M2 is the Ministral checkpoint to carry forward: the same timing result as M1 with the base model's general
+ability intact.
+
 ## gpt-oss at a lower temperature: no gain
 
 Ministral is evaluated almost deterministically and gpt-oss at temperature 1.0, where run 5 solves 82% of
