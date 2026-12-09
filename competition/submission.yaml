@@ -7,7 +7,7 @@
 # are. Section 7 also says which submission is judged.
 #
 # You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 10, 11:59 PM CET. Pull requests are not submissions, and nothing replies when you push. The judges
+# Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC). Pull requests are not submissions, and nothing replies when you push. The judges
 # rerun and measure your submission after the cutoff.
 #
 # Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
@@ -23,7 +23,7 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: "ft-gpt-oss"
+track: "ft-mistral"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
@@ -31,10 +31,10 @@ track: "ft-gpt-oss"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "A proof as the reward: post-training gpt-oss-20b to rewrite RTL for timing"
+title: "A proof as the reward: post-training Ministral 3 14B to rewrite RTL for timing"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Supervised fine-tuning of Ministral 3 14B with Halo (LoRA, one B200) to rewrite slow Verilog modules so that they are faster after synthesis. An answer counts only when a formal equivalence proof passes and the measured delay drops by at least 2%. Every training row is proof-verified: a teacher model's designs, then two rounds of the model's own proven answers collected with success-guided sampling, plus the base model's own answers to general questions so that its general ability is kept. The code is in rtl_timing/ and every result is in competition/RTL_TIMING.md."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -55,10 +55,10 @@ base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
   command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  config: "rtl_timing/train/modal/m4_sft_written.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "B200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 15     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,26 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "eval items whose rewrite is proven equivalent to the original and at least 2% faster after synthesis"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "percent of 279 items"
+  baseline: 13.4    # headline number WITHOUT your change (base commit, or the base model)
+  value: 87.0       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 20261210
+  conditions: "Base mistralai/Ministral-3-14B-Instruct-2512-BF16 against the tuned model on rtl_timing/data/eval_all.jsonl: one answer per item, temperature 0.05, 12,000-token limit, eval seeds 0, 1 and 2 (mean reported); seed is the training seed. These three seeds were sampled with vLLM 0.32.0 on one B200 and proof-checked with rtlbench. rtl_timing/eval.sh, which samples with transformers in the Halo training image, gives 14.3 for the base and 88.2 for the tuned model on eval seed 0."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "eval, seed 0", baseline: 12.2, value: 86.7}
+    - {label: "eval, seed 1", baseline: 14.7, value: 87.5}
+    - {label: "eval, seed 2", baseline: 13.3, value: 86.7}
+    - {label: "eval, seed 0, through rtl_timing/eval.sh", baseline: 14.3, value: 88.2}
+    - {label: "eval, combinational items (200), mean of 3 seeds", baseline: 18.3, value: 89.0}
+    - {label: "eval, sequential items (79), mean of 3 seeds", baseline: 0.8, value: 81.9}
+    - {label: "development set, 143 unseen items, mean of seeds 1 and 2", baseline: 5.2, value: 90.6}
+    - {label: "general ability, percent correct on 564 non-Verilog questions, mean of 3 seeds", baseline: 85.9, value: 87.2}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -104,13 +112,13 @@ optimization:
 finetune:
   checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
+  recipe: "rtl_timing/train/modal/m4_sft_written.yaml"            # path of the Halo config you trained with
+  command: "halo launch sft rtl_timing/train/modal/m4_sft_written.yaml -n 1 -- --report_to=none ; python scripts/after_training/merge_peft_adapters.py --adapter_dir <output_dir>/checkpoint-642 --output_dir <output_dir>/merged (both run on one Modal B200 by rtl_timing/train/modal_train.py --method sft --full --merge checkpoints/m4)"           # the training command you ran. Its seed goes in result.seed.
   dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  dataset_code: "rtl_timing/rtlbench (generate.py, distill.py, replay.py, selftrain.py) and rtl_timing/scripts/selftrain_round.sh"      # path of the code that generated it
+  generated_with: ["OpenRouter: openai/gpt-oss-120b", "OpenAI: gpt-6.2-sol", "Modal: mistralai/Ministral-3-14B-Instruct-2512-BF16", "Modal: this submission's own earlier checkpoints"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "bash rtl_timing/eval.sh <model> <seed>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "rtl_timing/data/eval_all.jsonl"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -155,14 +163,11 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents:
-  - {name: "Claude Code (in Blob)", model: "claude-fable-5-2"}
-# coding agents used: - {name: "Claude Code", model: "..."}
+artifacts: ["competition/RTL_TIMING.md"]       # paths with logs, traces or profiles
+agents: [{name: "Claude Code (in Blob)", model: "claude-fable-5-2"}]          # coding agents used: - {name: "Claude Code", model: "..."}
 notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+limitations: "The tasks come from 14 generated circuit families; the model has not been shown to rewrite arbitrary designs. Delay is ABC static timing on Sky130 with no wire-load model, at the RTL level, so hold timing and physical effects are out of scope. Weakest families: prefix_scan (60%), fir (67%) and retime (76%). The tuned model was chosen over the previous run on the development set, so that set is not a blind test for it. The three reported eval seeds were sampled with vLLM; rtl_timing/eval.sh samples with transformers and was run on seed 0."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {model: "openai/gpt-oss-20b"}
-# for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "mistralai/Ministral-3-14B-Instruct-2512-BF16"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
