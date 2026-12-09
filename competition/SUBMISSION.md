@@ -43,8 +43,8 @@ bash rtl_timing/eval.sh <model> <seed>
 ```
 
 One GPU and the Halo training image; no token. It installs the prebuilt proof tools, samples the 279 eval
-items, proof-checks them and prints the score. Measured on one B200: 15 minutes for the tuned model, 28 for
-the base model, whose answers are longer.
+items, proof-checks them and prints the score. Measured on one B200: 15 minutes for the tuned model, and
+longer for the base model, whose answers are longer.
 
 ## What it builds on
 
