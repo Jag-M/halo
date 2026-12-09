@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 for model in deepseek-ai/DeepSeek-V4-Pro-0813 zai-org/GLM-5.4 moonshotai/Kimi-K3.1-Pro deepseek-ai/DeepSeek-V4.1-Flash-1017; do
   name=$(basename "$model")
   python3 -m rtlbench.teacher --tasks data/teacher_test60.jsonl --out "data/tutor-$name" --model "$model" \
-    --base-url https://api.tokenfactory.nebius.com/v1 --api-key "[secret:NEBIUS_API_KEY]" --variants derivation \
+    --base-url https://api.tokenfactory.nebius.com/v1 --api-key "${NEBIUS_API_KEY:?set NEBIUS_API_KEY}" --variants derivation \
     --max-tokens 16000 --temperature -1 --parallel 10 --workers 4 >> "data/tutor-$name.log" 2>&1
   python3 - "$name" <<'PY'
 import json, collections, sys

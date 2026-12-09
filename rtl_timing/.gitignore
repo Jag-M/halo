@@ -1,6 +1,9 @@
 # prebuilt EDA tools (setup.sh downloads them), datasets (on HuggingFace) and run outputs
 tools/
-data/
+data/*
+# the eval and development sets are small and the eval command reads them from the checkout
+!data/eval_all.jsonl
+!data/dev.jsonl
 runs/
 __pycache__/
 .pytest_cache/

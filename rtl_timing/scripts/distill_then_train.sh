@@ -3,7 +3,7 @@
 # distillation file from the policy's own wins plus all teacher wins, then train and evaluate run 4 on Modal.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-KEY="[secret:OPENROUTER_API_KEY]"
+KEY="${OPENROUTER_API_KEY:?set OPENROUTER_API_KEY}"
 python3 -m rtlbench.teacher --tasks data/train_seq.jsonl --out data/teacher_seq --model openai/gpt-oss-120b \
   --base-url https://openrouter.ai/api/v1 --api-key "$KEY" --variants plain,three_options,area_free \
   --parallel 12 --workers 4 >> data/teacher_seq.log 2>&1

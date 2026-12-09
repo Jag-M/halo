@@ -2,7 +2,7 @@
 # Does the timing report help the teacher? gpt-oss-120b on 100 weak-family training tasks, with and without it.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-KEY="[secret:OPENROUTER_API_KEY]"
+KEY="${OPENROUTER_API_KEY:?set OPENROUTER_API_KEY}"
 for mode in blind report; do for seed in 0 1; do
   flag=""; [ "$mode" = report ] && flag="--with-report"
   python3 -m rtlbench.baseline --data data/teacher_test.jsonl --model openai/gpt-oss-120b --base-url https://openrouter.ai/api/v1 \

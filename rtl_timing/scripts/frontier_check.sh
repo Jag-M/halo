@@ -3,7 +3,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 python3 -m rtlbench.teacher --tasks data/teacher_test60.jsonl --out data/teacher_frontier --model gpt-6.2-sol \
-  --base-url https://api.openai.com/v1 --api-key "[secret:OPENAI_API_KEY]" --variants derivation \
+  --base-url https://api.openai.com/v1 --api-key "${OPENAI_API_KEY:?set OPENAI_API_KEY}" --variants derivation \
   --token-param max_completion_tokens --max-tokens 30000 --temperature -1 --parallel 10 --workers 4 >> data/teacher_frontier.log 2>&1
 python3 - <<'PY'
 import json, collections
