@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A proof as the reward: a 14B model that closes timing on RTL</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>A proof as the reward: a 14B model that closes timing on RTL</h1>
+  <p class="lede">Ministral 3 14B, post-trained with Halo to rewrite slow Verilog into faster Verilog. An answer
+    counts only when a formal proof shows it equivalent to the original and synthesis measures it at least 2% faster.</p>
+  <nav class="jump" aria-label="Sections">
+    <a href="#results">Results</a><a href="#examples">Examples</a><a href="#check">Check a rewrite</a><a href="#writeup">Writeup</a>
+  </nav>
+  <div class="tiles" id="tiles"></div>
+</header>
+<main>
+  <section id="results">
+    <h2>Results</h2>
+    <div class="card">
+      <h3>Proven-faster rate after each training step</h3>
+      <p class="sub">Share of tasks where the model's single answer is proven equivalent and at least 2% faster. Mean of three seeds.</p>
+      <div class="legend" id="runs-legend"></div>
+      <div class="chart" id="runs-chart"></div>
+      <details class="table"><summary>Show the numbers</summary><div id="runs-table"></div></details>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>Before and after, by circuit family</h3>
+      <p class="sub">279 eval tasks, mean of three seeds. Each row is one family: the base model's rate and the tuned model's.</p>
+      <div class="legend" id="fam-legend"></div>
+      <div class="chart" id="fam-chart"></div>
+      <details class="table"><summary>Show the numbers</summary><div id="fam-table"></div></details>
+    </div>
+  </section>
+
+  <section id="examples">
+    <h2>Examples</h2>
+    <p class="sub">Every eval task with the base model's answer and the tuned model's answer (seed 0), each with the checker's verdict.</p>
+    <div class="controls">
+      <label>Family <select id="f-family"></select></label>
+      <label>Show <select id="f-outcome">
+        <option value="all">All tasks</option>
+        <option value="gain">Base failed, tuned proven faster</option>
+        <option value="win">Tuned proven faster</option>
+        <option value="lose">Tuned not proven faster</option>
+      </select></label>
+      <label>Task <select id="f-task"></select></label>
+      <button class="ghost" id="to-check" type="button">Check the tuned answer live</button>
+    </div>
+    <div class="panes">
+      <div class="pane card"><h3>Original</h3><div class="meta" id="m-orig"></div><pre id="c-orig"></pre></div>
+      <div class="pane card"><h3>Base model's answer</h3><div class="meta" id="m-base"></div><pre id="c-base"></pre></div>
+      <div class="pane card"><h3>Tuned model's answer</h3><div class="meta" id="m-tuned"></div><pre id="c-tuned"></pre></div>
+    </div>
+  </section>
+
+  <section id="check">
+    <h2>Check a rewrite</h2>
+    <p class="sub">Paste an original module and a rewrite. This runs the benchmark's checker: a formal equivalence proof
+      (from reset, for clocked modules), then synthesis timing of both on the Sky130 library. It takes a few seconds to a minute.</p>
+    <div class="two">
+      <label class="note">Original module<textarea id="t-orig" spellcheck="false"></textarea></label>
+      <label class="note">Rewrite<textarea id="t-rew" spellcheck="false"></textarea></label>
+    </div>
+    <div class="controls" style="margin-top:10px">
+      <label>Added pipeline stages <input type="number" id="t-lat" min="0" max="4" value="0" style="width:90px"></label>
+      <button id="run-check" type="button">Run the proof</button>
+      <span class="note" id="check-wait" role="status"></span>
+    </div>
+    <div class="card" id="check-result" hidden></div>
+  </section>
+
+  <section id="writeup">
+    <h2>Writeup</h2>
+    <div class="card writeup" id="writeup-body"></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
