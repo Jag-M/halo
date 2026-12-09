@@ -6,8 +6,9 @@ generate`, which `rtlbench.baseline --phase check` then scores.
 
   python -m rtlbench.local_generate --data data/eval_all.jsonl --model <hub id or path> --seed 0 --out <dir>
 
-Answers are sampled in batches. Almost every answer ends within --first-cap tokens; the few that do not are
-continued together in a second pass up to --max-tokens, so one long answer does not hold a whole batch back.
+Answers are sampled in batches, in passes with growing token budgets (--first-cap, twice that, then
+--max-tokens): almost every answer ends in the first pass, and the few that do not are continued together,
+so one long answer does not hold a whole batch back. Batch sizes follow the GPU memory that is free.
 """
 from __future__ import annotations
 
@@ -54,6 +55,8 @@ def sample(model, tok, rows: list[list[int]], max_new: int, temperature: float) 
             # long answers quadratic. Models that do not support it fall back, once and out loud.
             try:
                 out = model.generate(**args, cache_implementation="static")
+            except torch.OutOfMemoryError:
+                raise                   # not a refusal of the cache: the caller retries with a smaller batch
             except Exception as e:  # noqa: BLE001 - any refusal means: use the default cache
                 print(f"static cache not usable here ({type(e).__name__}: {str(e)[:120]}); using the default cache", flush=True)
                 STATIC_CACHE[0] = False
@@ -75,7 +78,7 @@ def main() -> None:
     ap.add_argument("--temperature", type=float, default=0.05)
     ap.add_argument("--max-tokens", type=int, default=12000)
     ap.add_argument("--first-cap", type=int, default=2048, help="token budget of the first pass")
-    ap.add_argument("--batch", type=int, default=48)
+    ap.add_argument("--batch", type=int, default=96, help="largest batch; smaller ones are used when memory asks")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--default-cache", action="store_true", help="do not try the preallocated key-value cache")
     a = ap.parse_args()
@@ -96,24 +99,45 @@ def main() -> None:
                                        tokenize=False, add_generation_prompt=True)
         prompts.append(tok(text, add_special_tokens=False)["input_ids"])
     order = sorted(range(len(items)), key=lambda i: -len(prompts[i]))      # similar lengths share a batch
-    answer: dict[int, list[int]] = {}
-    t0 = time.time()
-    for b in range(0, len(order), a.batch):
-        idx = order[b:b + a.batch]
-        tb = time.time()
-        for i, new in zip(idx, sample(model, tok, [prompts[i] for i in idx], min(a.first_cap, a.max_tokens), a.temperature)):
-            answer[i] = new
-        steps = max(len(answer[i]) for i in idx)
-        print(f"first pass {min(b + a.batch, len(order))}/{len(order)} ({time.time() - t0:.0f}s; {steps} steps, "
-              f"{1000 * (time.time() - tb) / steps:.0f} ms per step)", flush=True)
+    answer: dict[int, list[int]] = {i: [] for i in order}
     eos = tok.eos_token_id
-    late = [i for i in order if eos not in answer[i] and len(answer[i]) < a.max_tokens]
-    for b in range(0, len(late), a.batch):
-        idx = late[b:b + a.batch]
-        more = sample(model, tok, [prompts[i] + answer[i] for i in idx], a.max_tokens - a.first_cap, a.temperature)
-        for i, new in zip(idx, more):
-            answer[i] = answer[i] + new
-        print(f"second pass {min(b + a.batch, len(late))}/{len(late)} ({time.time() - t0:.0f}s)", flush=True)
+    # The key-value cache is what fills the GPU: bytes per token of context, from the text tower's shape.
+    cfg = getattr(model.config, "text_config", model.config)
+    head_dim = getattr(cfg, "head_dim", None) or cfg.hidden_size // cfg.num_attention_heads
+    per_token = 2 * cfg.num_hidden_layers * getattr(cfg, "num_key_value_heads", cfg.num_attention_heads) * head_dim * 2
+    budget = 0.4 * torch.cuda.mem_get_info()[0]          # of the memory free once the model is loaded
+    t0 = time.time()
+    # Passes with growing token budgets: almost every answer ends in the first, and the few long ones are
+    # continued together afterwards, in batches small enough for their longer context.
+    caps = sorted({min(c, a.max_tokens) for c in (a.first_cap, 2 * a.first_cap, a.max_tokens)})
+    done_at = 0
+    for n_pass, cap in enumerate(caps, 1):
+        todo = [i for i in order if eos not in answer[i] and len(answer[i]) < cap]
+        if not todo:
+            break
+        longest = max(len(prompts[i]) for i in todo) + cap
+        size = max(1, min(a.batch, int(budget // (per_token * longest))))
+        b = 0
+        while b < len(todo):
+            idx = todo[b:b + size]
+            tb = time.time()
+            try:
+                more = sample(model, tok, [prompts[i] + answer[i] for i in idx], cap - done_at, a.temperature)
+            except torch.OutOfMemoryError:
+                torch.cuda.empty_cache()
+                if size == 1:
+                    raise
+                size = max(1, size // 2)
+                print(f"out of GPU memory at this batch size; continuing with batches of {size}", flush=True)
+                continue
+            for i, new in zip(idx, more):
+                answer[i] = answer[i] + new
+            b += len(idx)
+            steps = max(len(m) for m in more)
+            torch.cuda.empty_cache()
+            print(f"pass {n_pass} (to {cap} tokens) {b}/{len(todo)} ({time.time() - t0:.0f}s; batch {len(idx)}, "
+                  f"{steps} steps, {1000 * (time.time() - tb) / max(steps, 1):.0f} ms per step)", flush=True)
+        done_at = cap
     with open(out / "completions.jsonl", "w") as f:
         for i, it in enumerate(items):
             ids = answer[i]

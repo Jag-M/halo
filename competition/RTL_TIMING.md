@@ -622,6 +622,56 @@ input bits, with the masks computed by constant functions at elaboration time) t
 General ability holds (`runs/general-m/`, three seeds): 86.3% of the 564 questions against the base's 85.9%
 and M2's 86.3%; GSM8K 96.7%, HumanEval 86.0%, MMLU 76.2% (base 95.2%, 84.6%, 77.7%).
 
+## Ministral run M4: a second self-training round
+
+The same procedure once more, starting from M3 (`scripts/selftrain_round.sh m3 m4 data/m3/pool.jsonl 2042
+xor_network,fir,prefix_scan,minmax,mod_const,retime 240 500`): 240 more new tasks (seed 2042), a pool of
+1,545; M3 proves 83.0%, 81.4% and 78.9% of it faster at temperatures 0.05, 0.3 and 0.6, with 1,054 tasks
+solved at all three, 357 at one or two and 134 at none; the second pass adds 1,456 answers (863 proven
+faster, a new proven design for 387 of 491 tasks). The file takes at most 500 new rows, hardest tasks first
+(806 qualified): `data/m4/sft_written.jsonl`, 3,482 rows, of which 1,513 are the model's own proven
+answers. Same recipe (`train/modal/m4_sft_written.yaml`, 642 steps, 33 minutes).
+
+| Proven equivalent and faster | Seed 0 | Seed 1 | Seed 2 | Mean |
+|---|---|---|---|---|
+| M3, eval (279) | 86.0% | 86.4% | 85.3% | 85.9% |
+| M4, eval (279) | 86.7% | 87.5% | 86.7% | 87.0% |
+| M3, development set (143) | 80.4% | 80.4% | 83.2% | 81.4% |
+| M4, development set (143) | 87.4% | 91.6% | 89.5% | 89.5% |
+
+M4 minus M3 is +1.1 points on the eval set (95% interval over items -1.7 to +3.8), which is within noise,
+and +8.2 on the development set (+3.0 to +13.5). Pooled over M4's three eval seeds: combinational 89.0%,
+sequential 81.9% (M3: 85.8% and 86.1%), mean reward 0.842, 562 tokens per answer, 254 of 279 items solved
+in at least one seed and 232 in all three. No eval or development answer repeats a training answer.
+
+| Family (3 seeds) | M3 eval | M4 eval | M3 dev | M4 dev |
+|---|---|---|---|---|
+| xor_network | 0.59 | 0.76 | 0.46 | 0.86 |
+| mod_const | 0.87 | 0.90 | 0.87 | 1.00 |
+| popcount | 0.88 | 0.97 | 0.56 | 0.78 |
+| pipeline | 0.93 | 0.97 | 0.94 | 0.95 |
+| prefix_scan | 0.57 | 0.60 | 0.81 | 0.88 |
+| fir | 0.71 | 0.67 | 0.78 | 0.83 |
+| retime | 0.88 | 0.76 | 0.87 | 0.78 |
+| minmax | 0.86 | 0.84 | 0.90 | 1.00 |
+| normalize | 0.95 | 1.00 | | |
+| mac | 1.00 | 0.94 | | |
+
+The gains are in xor_network, mod_const and popcount; retime gives some back on both sets. General ability
+(`runs/general-m/`, three seeds): 87.2% of the 564 questions against the base's 85.9% (difference +1.4,
+-0.8 to +3.5); GSM8K 97.0%, HumanEval 86.4%, MMLU 78.2%.
+
+M4 is the released model. It was chosen over M3 on the development set, so that set's 89.5% is no longer a
+blind number for M4; the eval set, where the two runs are level, played no part in the choice.
+
+## The one-command eval
+
+`bash eval.sh MODEL [SEED]` scores a model from a clean checkout on one GPU with what the Halo training
+image ships: it installs the prebuilt proof tools (40 seconds), samples one answer per eval item with plain
+transformers (`rtlbench/local_generate.py`), proof-checks on the CPUs and prints the score. That image has
+no model server, so sampling is slower than in the runs above, which used vLLM on the same weights: M3 on
+all 279 items takes 15 minutes on one B200 and scores 240 of 279, the same count as its vLLM seed 0.
+
 ## gpt-oss at a lower temperature: no gain
 
 Ministral is evaluated almost deterministically and gpt-oss at temperature 1.0, where run 5 solves 82% of
