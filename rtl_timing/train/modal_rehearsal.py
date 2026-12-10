@@ -30,10 +30,10 @@ image = (
 def rehearse(weights: str, train_data: str) -> None:
     def sh(cmd: str, **env) -> int:
         print(f"\n$ {cmd}", flush=True)
-        code = subprocess.call(cmd, shell=True, cwd="/workspace", env={**os.environ, **env})
+        code = subprocess.call(["bash", "-o", "pipefail", "-c", cmd], cwd="/workspace", env={**os.environ, **env})
         print(f"[exit {code}]", flush=True)
         return code
-    sh("ls; ls rtl_timing; ls rtl_timing/tools 2>/dev/null | head -1; git status 2>&1 | head -1")
+    sh("ls rtl_timing; test ! -e rtl_timing/tools && echo 'no tools in the checkout'")
     if sh(f"bash rtl_timing/eval.sh {weights} 0 | tail -1", RTLBENCH_LIMIT="24"):
         return
     if sh("bash rtl_timing/train.sh /tmp/rehearsal-train 2>&1 | grep -E \"'loss'|train_runtime|merged model|score it|Error|Traceback|refus\" | cut -c1-200 | tail -12",

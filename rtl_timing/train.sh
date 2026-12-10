@@ -13,8 +13,9 @@ OUT=${1:-${RTLBENCH_HOME:-$HOME/.cache/rtlbench}/train/ministral3-14b-rtl-timing
 CONFIG="$HERE/train/ministral3-14b-rtl-timing-lora.yaml"
 mkdir -p "$OUT"
 if [ -n "${RTLBENCH_TRAIN_DATA:-}" ]; then
-  sed "s#^- .*rtl-timing-bench.*#- $RTLBENCH_TRAIN_DATA#" "$CONFIG" > "$OUT/config.yaml"
-  CONFIG="$OUT/config.yaml"
+  # beside the output folder, not in it: Halo refuses to start in a folder that is not empty
+  sed "s#^- .*rtl-timing-bench.*#- $RTLBENCH_TRAIN_DATA#" "$CONFIG" > "${OUT%/}.config.yaml"
+  CONFIG="${OUT%/}.config.yaml"
 fi
 cd "$HERE/.."
 # shellcheck disable=SC2086
