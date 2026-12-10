@@ -1,0 +1,43 @@
+# The released model's recipe: supervised fine-tuning of Ministral 3 14B on the proof-verified training set
+# (LoRA rank 64 on the language model, BF16, 3 epochs, one B200, about 33 minutes). The same settings as the
+# run that produced it (train/modal/m4_sft_written.yaml), reading the training set from the Hub.
+# Launch: bash rtl_timing/train.sh        (halo launch sft <this file> -n 1 -- --report_to=none, then the merge)
+
+model_name_or_path: mistralai/Ministral-3-14B-Instruct-2512-BF16
+use_liger_kernel: false
+
+dataset:
+- JagMaddipatla/rtl-timing-bench:train@train
+test_size: 0.02
+conversation_field: messages
+# [/INST] immediately precedes the assistant content: the loss covers the answer only. Every row carries the
+# task's own system prompt, so the hub template's dated default prompt is never added.
+assistant_message_template: "[/INST]"
+
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+# the language model's projections only; a plain name list would also adapt the vision tower
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+max_length: 4096                    # the longest row is about 3,500 tokens
+packing: false
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 4      # 16 rows per step, as in the gpt-oss runs
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+num_train_epochs: 3.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 10
+seed: 20261210
+
+output_dir: checkpoints/ministral3-14b-rtl-timing    # train.sh overrides it with a folder outside the repository
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+eval_strategy: "no"
+logging_steps: 1
+report_to: none
+dataloader_num_workers: 4
