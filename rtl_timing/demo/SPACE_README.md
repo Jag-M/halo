@@ -1,5 +1,5 @@
 ---
-title: A proof as the reward - RTL timing closure
+title: A 14B model that closes timing on RTL
 emoji: ⏱
 colorFrom: blue
 colorTo: indigo

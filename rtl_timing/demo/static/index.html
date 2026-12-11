@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A proof as the reward: a 14B model that closes timing on RTL</title>
+<title>A 14B model that closes timing: synthesizable, formally verified Verilog</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <h1>A proof as the reward: a 14B model that closes timing on RTL</h1>
-  <p class="lede">Ministral 3 14B, post-trained with Halo to rewrite slow Verilog into faster Verilog. An answer
-    counts only when a formal proof shows it equivalent to the original and synthesis measures its critical path at
-    least 2% shorter: the longest input-to-output path of a combinational module, the longest path between registers
-    of a clocked one.</p>
+  <h1>A 14B model that closes timing: synthesizable, formally verified Verilog</h1>
+  <p class="lede">Ministral 3 14B is small enough to run on one GPU. Post-trained with Halo, it rewrites a Verilog
+    circuit that is too slow into one that is faster, and every rewrite it gets credit for synthesizes to real gates
+    and is formally proven equivalent to the original. Given a clock target the original misses by 10%, its rewrite
+    meets it 84% of the time.</p>
+  <p class="sub">Faster means a critical path at least 2% shorter after synthesis: the longest input-to-output path of a
+    combinational module, the longest path between registers of a clocked one.</p>
   <nav class="jump" aria-label="Sections">
     <a href="#results">Results</a><a href="#closure">Closing a clock target</a><a href="#examples">Examples</a><a href="#check">Check a rewrite</a><a href="#writeup">Writeup</a>
   </nav>

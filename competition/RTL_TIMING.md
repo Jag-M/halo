@@ -1,4 +1,4 @@
-# rtlbench: timing-closure rewrites with a proof as the reward
+# rtlbench: a small model that closes timing on RTL, checked by proof and synthesis
 
 The code is in `rtl_timing/`; run every command below from that folder. Datasets and run outputs are not
 in the repository (`rtl_timing/data/` and `rtl_timing/runs/` are ignored); the datasets go to HuggingFace.
@@ -148,7 +148,7 @@ Per-sample win rate by family: shift_add_mul 0.95, popcount 0.86, normalize 0.78
 minmax 0.66, serial_shift 0.66, mac 0.62, abs_diff 0.59, prefix_scan 0.41, mod_const 0.40,
 pipeline 0.40, fir 0.23, retime 0.13, xor_network 0.05.
 
-## Training smoke test
+## First training trial
 
 Six offline-GRPO steps of gpt-oss-20b with LoRA on one RTX PRO 6000 (HuggingFace Jobs), on the pilot's
 rollout file, nothing saved (`train/hf_smoke.sh`, `train/smoke/`):
