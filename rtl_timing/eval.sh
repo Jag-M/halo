@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # One command that scores a model on the timing benchmark: the share of the 279 eval items for which its
-# rewrite is proven equivalent to the original and at least 2% faster after synthesis.
+# rewrite is proven equivalent to the original and has a critical path at least 2% shorter after synthesis
+# (the longest input-to-output path of a combinational module, the longest register-bounded path of a clocked one).
 #
 #   bash eval.sh MODEL [SEED]        MODEL is a Hub id or a local path of a transformers checkpoint
 #   bash eval.sh mistralai/Ministral-3-14B-Instruct-2512-BF16 0

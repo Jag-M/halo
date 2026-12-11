@@ -10,7 +10,9 @@
 <header class="top">
   <h1>A proof as the reward: a 14B model that closes timing on RTL</h1>
   <p class="lede">Ministral 3 14B, post-trained with Halo to rewrite slow Verilog into faster Verilog. An answer
-    counts only when a formal proof shows it equivalent to the original and synthesis measures it at least 2% faster.</p>
+    counts only when a formal proof shows it equivalent to the original and synthesis measures its critical path at
+    least 2% shorter: the longest input-to-output path of a combinational module, the longest path between registers
+    of a clocked one.</p>
   <nav class="jump" aria-label="Sections">
     <a href="#results">Results</a><a href="#examples">Examples</a><a href="#check">Check a rewrite</a><a href="#writeup">Writeup</a>
   </nav>
@@ -21,7 +23,7 @@
     <h2>Results</h2>
     <div class="card">
       <h3>Proven-faster rate after each training step</h3>
-      <p class="sub">Share of tasks where the model's single answer is proven equivalent and at least 2% faster. Mean of three seeds.</p>
+      <p class="sub">Share of tasks where the model's single answer is proven equivalent and its critical path is at least 2% shorter. Mean of three seeds.</p>
       <div class="legend" id="runs-legend"></div>
       <div class="chart" id="runs-chart"></div>
       <details class="table"><summary>Show the numbers</summary><div id="runs-table"></div></details>

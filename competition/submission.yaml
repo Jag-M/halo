@@ -34,7 +34,7 @@ partner_tracks: []
 title: "A proof as the reward: post-training Ministral 3 14B to rewrite RTL for timing"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Supervised fine-tuning of Ministral 3 14B with Halo (LoRA, one B200) to rewrite slow Verilog modules so that they are faster after synthesis. An answer counts only when a formal equivalence proof passes and the measured delay drops by at least 2%. Every training row is proof-verified: a teacher model's designs, then two rounds of the model's own proven answers collected with success-guided sampling, plus the base model's own answers to general questions so that its general ability is kept. The code is in rtl_timing/ and every result is in competition/RTL_TIMING.md."
+description: "Supervised fine-tuning of Ministral 3 14B with Halo (LoRA, one B200) to rewrite slow Verilog modules so that they are faster after synthesis. An answer counts only when a formal equivalence proof passes and the critical-path delay after synthesis drops by at least 2%: the longest input-to-output path of a combinational module, the longest path between register boundaries of a clocked one. Every training row is proof-verified: a teacher model's designs, then two rounds of the model's own proven answers collected with success-guided sampling, plus the base model's own answers to general questions so that its general ability is kept. The code is in rtl_timing/ and every result is in competition/RTL_TIMING.md."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -68,7 +68,7 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "eval items whose rewrite is proven equivalent to the original and at least 2% faster after synthesis"        # what you measured, for example "tokens per second per GPU" or "task success"
+  metric: "eval items whose rewrite is proven equivalent to the original and has a critical path at least 2% shorter after synthesis"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "percent of 279 items"
   baseline: 13.4    # headline number WITHOUT your change (base commit, or the base model)
   value: 87.0       # the same WITH it

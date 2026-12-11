@@ -4,10 +4,16 @@ The code is in `rtl_timing/`; run every command below from that folder. Datasets
 in the repository (`rtl_timing/data/` and `rtl_timing/runs/` are ignored); the datasets go to HuggingFace.
 
 A benchmark and reward function for post-training a small model to rewrite RTL so
-it meets timing. Built for the Halo competition (post-training track).
+that its critical path is shorter. Built for the Halo competition (post-training track).
 
-**Task.** The model gets a correct but slow combinational Verilog module and
-returns a rewritten module with the same ports.
+**Task.** The model gets a correct but slow Verilog module, combinational or clocked,
+and returns a rewritten module with the same ports.
+
+**What is measured.** The critical-path delay after synthesis, for both kinds of module:
+the longest path from any input to any output of a combinational module, and the longest
+path between register boundaries of a clocked one (register to register, input to
+register, register to output). There is no clock target, so nothing passes or fails a
+setup check; a rewrite counts as faster when that delay is at least 2% lower.
 
 **Reward.** Zero unless the rewrite is *proven* equivalent to the original.
 Otherwise the share of the known-achievable delay gain it recovered

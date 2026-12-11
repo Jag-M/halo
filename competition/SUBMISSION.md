@@ -17,8 +17,9 @@ update this file in the same commit as the manifest, and state no number here th
 
 Ministral 3 14B is fine-tuned with Halo (SFT, LoRA on the language model, BF16, one B200) to rewrite a slow
 Verilog module into one that is faster after synthesis. An answer counts only when a formal equivalence
-proof passes and the measured delay drops by at least 2%, so every training row and every score is checked
-by proof, not by tests. The work is in `rtl_timing/`: a checker (Yosys, ABC, rIC3 on Sky130), a task
+proof passes and the critical-path delay drops by at least 2% (the longest input-to-output path of a
+combinational module, the longest path between register boundaries of a clocked one), so every training row
+and every score is checked by proof, not by tests. The work is in `rtl_timing/`: a checker (Yosys, ABC, rIC3 on Sky130), a task
 generator over 14 circuit families, the data builders, and the eval. Training data is built in three steps:
 a teacher model's proven designs; replay rows, the base model's own answers to general questions, which keep
 its general ability; and two rounds of the model's own proven answers, sampled where it succeeds only some
@@ -26,7 +27,7 @@ of the time. Every run and result is in `competition/RTL_TIMING.md`.
 
 ## Result
 
-Eval items whose rewrite is proven equivalent and at least 2% faster, percent of 279 items: 13.4 for the base
+Eval items whose rewrite is proven equivalent and has a critical path at least 2% shorter, percent of 279 items: 13.4 for the base
 model, 87.0 for the tuned model. One answer per item, temperature 0.05, 12,000-token limit, mean of eval
 seeds 0, 1 and 2, one B200; training seed 20261210.
 
