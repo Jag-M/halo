@@ -6,8 +6,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 S=release/space
 rm -rf "$S"; mkdir -p "$S/rtlbench"
-cp release/WRITEUP_DRAFT.md demo/static/writeup.md
-cp -r demo/static "$S/static"
+# demo/static/writeup.md is a link to release/WRITEUP_DRAFT.md, so the local page always shows the current draft
+ln -sfn ../../release/WRITEUP_DRAFT.md demo/static/writeup.md
+cp -rL demo/static "$S/static"
 cp demo/server.py demo/Dockerfile setup.sh "$S/"
 cp demo/SPACE_README.md "$S/README.md"
 cp rtlbench/__init__.py rtlbench/checker.py rtlbench/tools.py rtlbench/prompt.py "$S/rtlbench/"
