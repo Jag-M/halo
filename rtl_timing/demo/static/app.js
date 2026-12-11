@@ -21,6 +21,7 @@ function tiles(h) {
   const items = [
     ["Eval tasks proven faster", pct(h.tuned), `base model ${pct(h.base)}`, `+${(h.tuned - h.base).toFixed(1)} points`, `${h.items} unseen tasks, 3 seeds`],
     ["Blind tasks proven faster", pct(h.blind_tuned), `base model ${pct(h.blind_base)}`, `+${(h.blind_tuned - h.blind_base).toFixed(1)} points`, `${h.blind_items} new tasks used for no decision`],
+    ["Violated clock targets closed", pct(h.closure_tuned), `base model ${pct(h.closure_base)}`, `+${(h.closure_tuned - h.closure_base).toFixed(1)} points`, "period 10% tighter than the original meets; blind tasks"],
     ["General ability kept", pct(h.general_tuned), `base model ${pct(h.general_base)}`, null, "564 questions: MMLU, GSM8K, HumanEval"],
   ];
   for (const [label, value, base, delta, note] of items) {
@@ -160,7 +161,53 @@ function familyChart(fams) {
   table($("fam-table"), ["Family", "Tier", "Tasks", "Base model", "Tuned model"], fams.map((f) => [f.family, f.tier, String(f.n), pct(f.base), pct(f.tuned)]));
 }
 
+/* ---------- chart 3: closing a clock target the original misses (dumbbell with a reference tick) ---------- */
+const SHORT = { tight10: "10% tighter", tight25: "25% tighter", tight40: "40% tighter", ref5: "Within 5% of the reference" };
+function closureChart(clo) {
+  const rows = clo.sets.blind.rows, host = $("clo-chart"), W = 960, row = 34, m = { l: 190, r: 64, t: 8, b: 30 }, H = m.t + m.b + row * rows.length;
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": "Dumbbell chart: share of blind tasks whose clock target is closed by the base and the tuned model, for four targets" });
+  const x = (v) => m.l + (v * (W - m.l - m.r)) / 100;
+  for (const t of [0, 25, 50, 75, 100]) {
+    s.append(svg("line", { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b, stroke: t ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }));
+    s.append(svg("text", { x: x(t), y: H - m.b + 18, "text-anchor": "middle", class: "tick" }, t + "%"));
+  }
+  legend($("clo-legend"), [["var(--ramp-before)", "Base model"], ["var(--ramp-after)", "Tuned model"]], "dot");
+  legend($("clo-legend"), [["var(--text-secondary)", "Reference rewrite fits"]], "tick");
+  const tip = tooltipFor(host);
+  rows.forEach((r, i) => {
+    const cy = m.t + row * i + row / 2;
+    s.append(svg("text", { x: m.l - 12, y: cy + 4, "text-anchor": "end" }, SHORT[r.key]));
+    s.append(svg("line", { x1: x(r.base), x2: x(r.tuned), y1: cy, y2: cy, stroke: "var(--axis)", "stroke-width": 2, "stroke-linecap": "round" }));
+    s.append(svg("line", { x1: x(r.reference), x2: x(r.reference), y1: cy - 9, y2: cy + 9, stroke: "var(--text-secondary)", "stroke-width": 2, "stroke-linecap": "round" }));
+    s.append(svg("circle", { cx: x(r.base), cy, r: 5, fill: "var(--ramp-before)", stroke: "var(--surface-1)", "stroke-width": 2 }));
+    s.append(svg("circle", { cx: x(r.tuned), cy, r: 5, fill: "var(--ramp-after)", stroke: "var(--surface-1)", "stroke-width": 2 }));
+    const near = Math.abs(r.reference - r.tuned) < 9;      // keep the value clear of the reference tick
+    s.append(svg("text", { x: x(r.tuned) + (near ? -12 : 12), y: cy + 4, class: "strong", "text-anchor": near ? "end" : "start" }, Math.round(r.tuned) + "%"));
+    const hit = svg("rect", { x: 0, y: cy - row / 2, width: W, height: row, fill: "transparent", class: "hit", tabindex: 0, role: "img",
+      "aria-label": `${SHORT[r.key]}: base ${pct(r.base)}, tuned ${pct(r.tuned)}, reference rewrite ${pct(r.reference)}` });
+    const show = () => { const k = host.clientWidth / W;
+      tip.show("Period " + clo.targets[i].label, [[css("--ramp-before"), "Base model", pct(r.base)], [css("--ramp-after"), "Tuned model", pct(r.tuned)],
+        [css("--text-secondary"), "Reference rewrite", pct(r.reference)]], x(r.tuned) * k - 80, cy * k); };
+    hit.addEventListener("pointermove", show); hit.addEventListener("focus", show);
+    hit.addEventListener("pointerleave", tip.hide); hit.addEventListener("blur", tip.hide);
+    s.append(hit);
+  });
+  host.prepend(s);
+  const e = clo.sets.eval.rows;
+  table($("clo-table"), ["Required period", `Base, blind (${clo.sets.blind.n})`, "Tuned, blind", "Reference, blind", `Base, eval (${clo.sets.eval.n})`, "Tuned, eval", "Reference, eval"],
+    rows.map((r, i) => [clo.targets[i].label, pct(r.base), pct(r.tuned), pct(r.reference), pct(e[i].base), pct(e[i].tuned), pct(e[i].reference)]));
+}
+
 /* ---------- examples ---------- */
+const PERIOD = { tight10: (it) => 0.90 * it.naive_delay, tight25: (it) => 0.75 * it.naive_delay, tight40: (it) => 0.60 * it.naive_delay, ref5: (it) => 1.05 * it.ref_delay };
+function slackLine(host, delay, period, valid) {
+  const d = el("div", { class: "slack" });
+  if (!valid) d.append(document.createTextNode("Not a valid rewrite, so it cannot close the target"));
+  else if (delay <= period) d.append(badge("good", `Meets the target with ${num(period - delay)} ps of slack`));
+  else d.append(badge("warn", `Misses the target by ${num(delay - period)} ps`));
+  host.append(d);
+}
 const VERDICT = {
   not_equivalent: ["bad", "Wrong function: the proof found a difference"], lint: ["bad", "Does not compile"],
   elaborate: ["bad", "Does not elaborate"], interface: ["bad", "Ports changed"], screen: ["bad", "Uses a construct that is not allowed"],
@@ -191,9 +238,16 @@ async function showItem(id) {
   $("m-orig").replaceChildren(el("div", {}, `${it.family}, ${it.sequential ? "clocked" + (it.latency ? `, pipeline by ${it.latency} stage` : ", same latency") : "combinational"}`),
     el("div", {}, `${num(it.naive_delay)} ps; the hidden reference rewrite reaches ${num(it.ref_delay)} ps`));
   verdict($("m-base"), it.base, it.naive_delay); verdict($("m-tuned"), it.tuned, it.naive_delay);
+  const period = PERIOD[$("f-target").value](it);
+  $("m-orig").append(el("div", { class: "slack" }, `Clock target ${num(period)} ps: `));
+  $("m-orig").lastChild.append(badge("bad", `misses it by ${num(it.naive_delay - period)} ps`));
+  slackLine($("m-base"), it.base.delay_ps, period, it.base.status === "ok");
+  slackLine($("m-tuned"), it.tuned.delay_ps, period, it.tuned.status === "ok");
 }
-function gallery(index) {
-  const fam = $("f-family"), out = $("f-outcome"), task = $("f-task");
+function gallery(index, targets) {
+  const fam = $("f-family"), out = $("f-outcome"), task = $("f-task"), target = $("f-target");
+  targets.forEach((t) => target.append(el("option", { value: t.key }, t.label)));
+  target.addEventListener("change", () => { if (current) showItem(current.id); });
   fam.append(el("option", { value: "" }, "All families"));
   [...new Set(index.map((i) => i.family))].sort().forEach((f) => fam.append(el("option", { value: f }, f)));
   const refill = () => {
@@ -225,7 +279,8 @@ async function checker() {
     let r;
     try {
       const res = await fetch("api/check", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ original: $("t-orig").value, rewrite: $("t-rew").value, latency: Number($("t-lat").value) || 0 }) });
+        body: JSON.stringify({ original: $("t-orig").value, rewrite: $("t-rew").value, latency: Number($("t-lat").value) || 0,
+          period_ps: Number($("t-period").value) || null }) });
       r = await res.json();
     } catch (e) { r = { status: "error", message: "The checker could not be reached." }; }
     btn.disabled = false; $("check-wait").textContent = "";
@@ -237,11 +292,18 @@ async function checker() {
     if (r.original_delay_ps) add("Original", `${num(r.original_delay_ps)} ps, area ${num(r.original_area)}`);
     if (r.rewrite_delay_ps) add("Rewrite", `${num(r.rewrite_delay_ps)} ps, area ${num(r.rewrite_area)}`);
     if (r.speedup) add("Speed-up", `${r.speedup.toFixed(2)}x`);
+    if (r.period_ps) {
+      const say = (s) => (s >= 0 ? `meets it with ${num(s)} ps of slack` : `misses it by ${num(-s)} ps`);
+      add("Clock period", `${num(r.period_ps)} ps`);
+      if (r.original_slack_ps !== undefined) add("Original", say(r.original_slack_ps));
+      if (r.rewrite_slack_ps !== undefined) add("Rewrite", r.status === "ok" ? say(r.rewrite_slack_ps) : "not proven equivalent, so it cannot close the target");
+    }
     if (r.top) add("Checked as", `${r.top}, ${r.sequential ? "clocked, proof from reset" + (r.latency ? `, ${r.latency} added stage(s)` : "") : "combinational"}`);
     if (r.detail) add("Detail", r.detail);
     if (r.counterexample) { const pre = el("pre", {}, r.counterexample); const dd = el("dd"); dd.append(pre); dl.append(el("dt", {}, "Counterexample"), dd); }
     if (r.seconds) add("Time", `${r.seconds} s`);
     box.append(dl);
+    if (r.closes !== undefined) { const c = el("div", { class: "slack" }); c.append(badge(r.closes ? "good" : "warn", r.closes ? "Closes the clock target" : "Does not close the clock target")); box.insertBefore(c, dl); }
   });
 }
 
@@ -276,6 +338,6 @@ function markdown(src) {
 
 (async function main() {
   const data = await (await fetch("data.json", { cache: "no-cache" })).json();
-  tiles(data.headline); runsChart(data.runs); familyChart(data.families); gallery(data.index); checker();
+  tiles(data.headline); runsChart(data.runs); familyChart(data.families); closureChart(data.closure); gallery(data.index, data.closure.targets); checker();
   $("writeup-body").innerHTML = markdown(await (await fetch("writeup.md", { cache: "no-cache" })).text());
 })();

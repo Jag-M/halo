@@ -703,6 +703,31 @@ for M4's rate over tasks:
 The blind rate (86.2%) agrees with the eval set's (87.0%). Family rates on the eval set rest on 11 to 29
 tasks each and are rough: fir and retime read 67% and 76% there and 85% and 88% here, on more tasks.
 
+## Closing a clock target the original misses
+
+A second reading of the same answers (`rtlbench/closure.py`; nothing is rerun and the model is never told a
+period). Each task gets a required clock period that its original module cannot meet, so the original has
+negative slack. An answer closes timing when it is proven equivalent and its critical-path delay fits in the
+period. Mean of three seeds:
+
+| Required clock period | Base | M4 | Reference rewrite fits |
+|---|---|---|---|
+| **Blind set (300)** | | | |
+| 10% tighter than the original achieves | 4.4% | 84.4% | 100% |
+| 25% tighter than the original achieves | 4.1% | 66.7% | 86% |
+| 40% tighter than the original achieves | 2.8% | 46.9% | 59% |
+| Within 5% of the reference rewrite | 3.4% | 55.4% | 100% |
+| **Eval set (279)** | | | |
+| 10% tighter than the original achieves | 12.9% | 85.1% | 100% |
+| 25% tighter than the original achieves | 12.2% | 74.4% | 82% |
+| 40% tighter than the original achieves | 9.3% | 56.0% | 59% |
+| Within 5% of the reference rewrite | 10.5% | 62.2% | 100% |
+
+A circuit that misses its clock by 10% is fixed about 85% of the time, and one that misses by 25% about two
+times in three. The last column is the ceiling: the hidden reference rewrite itself fits the 40% target on
+59% of tasks. The periods are set relative to each original and use the benchmark's timing model (no
+flip-flop setup time, wire delay or input and output constraints).
+
 ## The one-command eval
 
 `bash eval.sh MODEL [SEED]` scores a model from a clean checkout on one GPU with what the Halo training

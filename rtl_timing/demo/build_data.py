@@ -6,10 +6,13 @@ tuned models' seed-0 answers with their proof and timing results).
 """
 import collections
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(__file__).resolve().parent / "static"
+sys.path.insert(0, str(ROOT))
+from rtlbench import closure  # noqa: E402
 
 
 def load(path):
@@ -80,8 +83,15 @@ def main():
     blind = load("data/blind.jsonl")
     bl = {k: [load(f"runs/eval-modal-blind/{n}/seed{x}/scores.jsonl") for x in (0, 1, 2)] for k, n in (("base", "mbase"), ("tuned", "m4"))}
     blind_rate = {k: round(100 * sum(rate(sc, blind) for sc in v) / 3, 1) for k, v in bl.items()}
-    data = {"headline": {"base": runs[0]["eval"], "tuned": runs[-1]["eval"], "items": len(ev), "dev": runs[-1]["dev"], "dev_items": len(dev),
+    # the same answers read against a clock target the original misses
+    clos = {"targets": [{"key": k, "label": lab} for k, lab, _ in closure.TARGETS], "sets": {}}
+    for name, tasks_, base_runs, tuned_runs in (("blind", blind, bl["base"], bl["tuned"]), ("eval", ev, S["base"], S["m4"])):
+        b, t, r = closure.rates(tasks_, base_runs), closure.rates(tasks_, tuned_runs), closure.reference_rates(tasks_)
+        clos["sets"][name] = {"n": len(tasks_), "rows": [{"key": k, "base": round(100 * b[k], 1), "tuned": round(100 * t[k], 1),
+                                                           "reference": round(100 * r[k], 1)} for k, _, _ in closure.TARGETS]}
+    data = {"closure": clos, "headline": {"base": runs[0]["eval"], "tuned": runs[-1]["eval"], "items": len(ev), "dev": runs[-1]["dev"], "dev_items": len(dev),
                          "blind_base": blind_rate["base"], "blind_tuned": blind_rate["tuned"], "blind_items": len(blind),
+                         "closure_base": clos["sets"]["blind"]["rows"][0]["base"], "closure_tuned": clos["sets"]["blind"]["rows"][0]["tuned"],
                          "general_base": runs[0]["general"], "general_tuned": runs[-1]["general"]},
             "runs": runs, "families": families, "tiers": tiers, "index": index}
     (OUT / "data.json").write_text(json.dumps(data))

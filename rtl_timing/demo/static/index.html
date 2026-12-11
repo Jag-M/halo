@@ -14,7 +14,7 @@
     least 2% shorter: the longest input-to-output path of a combinational module, the longest path between registers
     of a clocked one.</p>
   <nav class="jump" aria-label="Sections">
-    <a href="#results">Results</a><a href="#examples">Examples</a><a href="#check">Check a rewrite</a><a href="#writeup">Writeup</a>
+    <a href="#results">Results</a><a href="#closure">Closing a clock target</a><a href="#examples">Examples</a><a href="#check">Check a rewrite</a><a href="#writeup">Writeup</a>
   </nav>
   <div class="tiles" id="tiles"></div>
 </header>
@@ -36,6 +36,15 @@
       <div class="chart" id="fam-chart"></div>
       <details class="table"><summary>Show the numbers</summary><div id="fam-table"></div></details>
     </div>
+    <div class="card" style="margin-top:12px" id="closure">
+      <h3>Closing a clock target the original misses</h3>
+      <p class="sub">Give each task a required clock period that its original module cannot meet, so it starts with negative slack.
+        A rewrite closes timing when it is proven equivalent and its critical path fits in that period. The model is never
+        told the period. 300 blind tasks, mean of three seeds; the tick marks how often the hidden reference rewrite fits.</p>
+      <div class="legend" id="clo-legend"></div>
+      <div class="chart" id="clo-chart"></div>
+      <details class="table"><summary>Show the numbers</summary><div id="clo-table"></div></details>
+    </div>
   </section>
 
   <section id="examples">
@@ -50,6 +59,7 @@
         <option value="lose">Tuned not proven faster</option>
       </select></label>
       <label>Task <select id="f-task"></select></label>
+      <label>Clock target <select id="f-target"></select></label>
       <button class="ghost" id="to-check" type="button">Check the tuned answer live</button>
     </div>
     <div class="panes">
@@ -73,6 +83,7 @@
     </div>
     <div class="controls" style="margin-top:10px">
       <label>Added pipeline stages <input type="number" id="t-lat" min="0" max="4" value="0" style="width:90px"></label>
+      <label>Clock period to meet, ps (optional) <input type="number" id="t-period" min="1" step="1" placeholder="none" style="width:130px"></label>
       <button id="run-check" type="button">Run the proof</button>
       <span class="note" id="check-wait" role="status"></span>
     </div>

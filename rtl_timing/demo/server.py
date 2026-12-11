@@ -60,6 +60,16 @@ def run_check(body: dict) -> dict:
            "rewrite_delay_ps": res.delay_ps, "rewrite_area": res.area,
            "counterexample": "\n".join(l for l in (res.counterexample or "").splitlines()
                                        if l.strip() and not l.startswith("Import "))[:600]}
+    try:
+        period = float(body.get("period_ps") or 0)
+    except (TypeError, ValueError):
+        period = 0.0
+    if period > 0:       # a clock period to meet: slack of each module's critical path against it
+        out["period_ps"] = period
+        out["original_slack_ps"] = round(period - base.delay_ps, 1)
+        if res.delay_ps is not None:
+            out["rewrite_slack_ps"] = round(period - res.delay_ps, 1)
+        out["closes"] = res.status == "ok" and res.delay_ps is not None and res.delay_ps <= period
     if res.status == "ok" and res.delay_ps and base.delay_ps:
         gain = (base.delay_ps - res.delay_ps) / base.delay_ps
         out["speedup"] = round(base.delay_ps / res.delay_ps, 3)

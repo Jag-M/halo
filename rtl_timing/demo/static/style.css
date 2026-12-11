@@ -46,6 +46,8 @@ nav.jump { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; margi
 .legend .key { display: inline-block; vertical-align: middle; margin-right: 6px; }
 .legend .line { width: 16px; height: 2px; border-radius: 1px; }
 .legend .dot { width: 10px; height: 10px; border-radius: 50%; }
+.legend .tick { width: 2px; height: 12px; border-radius: 1px; }
+.slack { margin-top: 4px; }
 .tooltip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
   border-radius: 8px; padding: 8px 10px; font-size: 13px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); min-width: 150px;
   opacity: 0; transition: opacity 0.08s; z-index: 5; }
