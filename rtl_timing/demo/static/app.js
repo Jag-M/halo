@@ -20,7 +20,7 @@ const num = (v) => Math.round(v).toLocaleString("en-US");
 function tiles(h) {
   const items = [
     ["Eval tasks proven faster", pct(h.tuned), `base model ${pct(h.base)}`, `+${(h.tuned - h.base).toFixed(1)} points`, `${h.items} unseen tasks, 3 seeds`],
-    ["Later-seed tasks proven faster", pct(h.dev), `base model 5.2%`, `+${(h.dev - 5.2).toFixed(1)} points`, `${h.dev_items} more unseen tasks`],
+    ["Blind tasks proven faster", pct(h.blind_tuned), `base model ${pct(h.blind_base)}`, `+${(h.blind_tuned - h.blind_base).toFixed(1)} points`, `${h.blind_items} new tasks used for no decision`],
     ["General ability kept", pct(h.general_tuned), `base model ${pct(h.general_base)}`, null, "564 questions: MMLU, GSM8K, HumanEval"],
   ];
   for (const [label, value, base, delta, note] of items) {
@@ -130,7 +130,7 @@ function runsChart(runs) {
 
 /* ---------- chart 2: before and after by family (dumbbell) ---------- */
 function familyChart(fams) {
-  const host = $("fam-chart"), W = 960, row = 27, m = { l: 118, r: 64, t: 8, b: 30 }, H = m.t + m.b + row * fams.length;
+  const host = $("fam-chart"), W = 960, row = 27, m = { l: 140, r: 64, t: 8, b: 30 }, H = m.t + m.b + row * fams.length;
   const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
     "aria-label": "Dumbbell chart: base and tuned proven-faster rate for each of 14 circuit families" });
   const x = (v) => m.l + (v * (W - m.l - m.r)) / 100;
@@ -142,7 +142,7 @@ function familyChart(fams) {
   const tip = tooltipFor(host);
   fams.forEach((f, i) => {
     const cy = m.t + row * i + row / 2;
-    s.append(svg("text", { x: m.l - 12, y: cy + 4, "text-anchor": "end" }, f.family));
+    s.append(svg("text", { x: m.l - 12, y: cy + 4, "text-anchor": "end" }, `${f.family} (${f.n})`));
     s.append(svg("line", { x1: x(f.base), x2: x(f.tuned), y1: cy, y2: cy, stroke: "var(--axis)", "stroke-width": 2, "stroke-linecap": "round" }));
     s.append(svg("circle", { cx: x(f.base), cy, r: 5, fill: "var(--ramp-before)", stroke: "var(--surface-1)", "stroke-width": 2 }));
     s.append(svg("circle", { cx: x(f.tuned), cy, r: 5, fill: "var(--ramp-after)", stroke: "var(--surface-1)", "stroke-width": 2 }));
@@ -185,7 +185,7 @@ function verdict(host, a, naiveDelay) {
 }
 let current = null;
 async function showItem(id) {
-  const it = await (await fetch(`items/${id}.json`)).json();
+  const it = await (await fetch(`items/${id}.json`, { cache: "no-cache" })).json();
   current = it;
   $("c-orig").textContent = it.naive; $("c-base").textContent = it.base.text; $("c-tuned").textContent = it.tuned.text;
   $("m-orig").replaceChildren(el("div", {}, `${it.family}, ${it.sequential ? "clocked" + (it.latency ? `, pipeline by ${it.latency} stage` : ", same latency") : "combinational"}`),
@@ -215,7 +215,10 @@ function gallery(index) {
 }
 
 /* ---------- live check ---------- */
-function checker() {
+async function checker() {
+  let live = false;
+  try { live = (await fetch("api/health")).ok; } catch (e) { live = false; }
+  if (!live) { $("check-live").hidden = true; $("check-offline").hidden = false; $("to-check").hidden = true; return; }
   $("run-check").addEventListener("click", async () => {
     const btn = $("run-check"), box = $("check-result");
     btn.disabled = true; $("check-wait").textContent = "Proving and timing…"; box.hidden = true;
@@ -272,7 +275,7 @@ function markdown(src) {
 }
 
 (async function main() {
-  const data = await (await fetch("data.json")).json();
+  const data = await (await fetch("data.json", { cache: "no-cache" })).json();
   tiles(data.headline); runsChart(data.runs); familyChart(data.families); gallery(data.index); checker();
-  $("writeup-body").innerHTML = markdown(await (await fetch("writeup.md")).text());
+  $("writeup-body").innerHTML = markdown(await (await fetch("writeup.md", { cache: "no-cache" })).text());
 })();

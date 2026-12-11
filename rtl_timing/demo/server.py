@@ -78,6 +78,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cache-Control", "no-cache")      # the page and its data change together; always revalidate
         super().end_headers()
 
     def _json(self, code: int, obj: dict) -> None:
@@ -87,6 +88,11 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
+
+    def do_GET(self):
+        if self.path == "/api/health":      # tells the page that the checker is behind it
+            return self._json(200, {"status": "ok"})
+        return super().do_GET()
 
     def do_POST(self):
         if self.path != "/api/check":

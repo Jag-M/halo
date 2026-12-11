@@ -87,6 +87,7 @@ result:
     - {label: "eval, combinational items (200), mean of 3 seeds", baseline: 18.3, value: 89.0}
     - {label: "eval, sequential items (79), mean of 3 seeds", baseline: 0.8, value: 81.9}
     - {label: "development set, 143 unseen items, mean of seeds 1 and 2", baseline: 5.2, value: 90.6}
+    - {label: "blind set, 300 unseen tasks used for no decision, mean of 3 seeds", baseline: 5.1, value: 86.2}
     - {label: "general ability, percent correct on 564 non-Verilog questions, mean of 3 seeds", baseline: 85.9, value: 87.2}
 
 # ------------------------------------------------------------------------------------------------------------

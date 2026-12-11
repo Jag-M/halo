@@ -664,6 +664,39 @@ The gains are in xor_network, mod_const and popcount; retime gives some back on 
 M4 is the released model. It was chosen over M3 on the development set, so that set's 89.5% is no longer a
 blind number for M4; the eval set, where the two runs are level, played no part in the choice.
 
+## Blind test set
+
+The development set chose M4 over M3, so it is not a blind test for M4. `scripts/blind_test.sh` builds one:
+300 new tasks from seed 2050 over the eleven families that still have unused structures (normalize,
+shift_add_mul and mac have none left), sharing no structure with any training, self-training, eval or
+development task, and used for no decision. Base and M4, three seeds each, temperature 0.05
+(`data/blind.jsonl`, `runs/eval-modal-blind/`):
+
+| Proven equivalent and faster | Seed 0 | Seed 1 | Seed 2 | Mean |
+|---|---|---|---|---|
+| Base Ministral 3 14B | 5.0% | 6.0% | 4.3% | 5.1% |
+| M4 | 85.0% | 87.0% | 86.7% | 86.2% |
+
+Combinational (189 tasks): 7.9% and 85.2%. Sequential (111): 0.3% and 88.0%. By family, with a 95% interval
+for M4's rate over tasks:
+
+| Family | Tasks | Base | M4 | 95% interval |
+|---|---|---|---|---|
+| ripple_arith | 19 | 1.8% | 100.0% | 83-100% |
+| serial_shift | 15 | 13.3% | 100.0% | 80-100% |
+| minmax | 52 | 18.6% | 92.3% | 82-97% |
+| pipeline | 33 | 1.0% | 91.9% | 76-97% |
+| mod_const | 24 | 2.8% | 90.3% | 74-98% |
+| retime | 33 | 0.0% | 87.9% | 73-95% |
+| fir | 45 | 0.0% | 85.2% | 71-92% |
+| prefix_scan | 19 | 10.5% | 84.2% | 62-94% |
+| xor_network | 57 | 0.6% | 67.8% | 56-79% |
+| abs_diff | 2 | 0.0% | 100.0% | |
+| popcount | 1 | 0.0% | 66.7% | |
+
+The blind rate (86.2%) agrees with the eval set's (87.0%). Family rates on the eval set rest on 11 to 29
+tasks each and are rough: fir and retime read 67% and 76% there and 85% and 88% here, on more tasks.
+
 ## The one-command eval
 
 `bash eval.sh MODEL [SEED]` scores a model from a clean checkout on one GPU with what the Halo training

@@ -77,7 +77,11 @@ def main():
         index.append({"id": i, "family": t["family"], "top": t["top"], "base": bool(base_s[i].get("improved")),
                       "tuned": bool(tuned_s[i].get("improved")),
                       "speedup": round(t["naive_delay"] / tuned_s[i]["delay_ps"], 2) if tuned_s[i].get("improved") else None})
+    blind = load("data/blind.jsonl")
+    bl = {k: [load(f"runs/eval-modal-blind/{n}/seed{x}/scores.jsonl") for x in (0, 1, 2)] for k, n in (("base", "mbase"), ("tuned", "m4"))}
+    blind_rate = {k: round(100 * sum(rate(sc, blind) for sc in v) / 3, 1) for k, v in bl.items()}
     data = {"headline": {"base": runs[0]["eval"], "tuned": runs[-1]["eval"], "items": len(ev), "dev": runs[-1]["dev"], "dev_items": len(dev),
+                         "blind_base": blind_rate["base"], "blind_tuned": blind_rate["tuned"], "blind_items": len(blind),
                          "general_base": runs[0]["general"], "general_tuned": runs[-1]["general"]},
             "runs": runs, "families": families, "tiers": tiers, "index": index}
     (OUT / "data.json").write_text(json.dumps(data))

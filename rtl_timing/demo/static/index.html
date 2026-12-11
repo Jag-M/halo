@@ -28,7 +28,8 @@
     </div>
     <div class="card" style="margin-top:12px">
       <h3>Before and after, by circuit family</h3>
-      <p class="sub">279 eval tasks, mean of three seeds. Each row is one family: the base model's rate and the tuned model's.</p>
+      <p class="sub">279 eval tasks, mean of three seeds. Each row is one family with its number of tasks: the base model's rate
+        and the tuned model's. With 11 to 29 tasks in a family, one task is 3 to 9 points.</p>
       <div class="legend" id="fam-legend"></div>
       <div class="chart" id="fam-chart"></div>
       <details class="table"><summary>Show the numbers</summary><div id="fam-table"></div></details>
@@ -60,6 +61,10 @@
     <h2>Check a rewrite</h2>
     <p class="sub">Paste an original module and a rewrite. This runs the benchmark's checker: a formal equivalence proof
       (from reset, for clocked modules), then synthesis timing of both on the Sky130 library. It takes a few seconds to a minute.</p>
+    <p class="card note" id="check-offline" hidden>This copy of the page is static, so the checker is not running behind it.
+      It runs when the page is served by <code>rtl_timing/demo/server.py</code> from the repository. The verdicts under
+      Examples were produced by the same checker.</p>
+    <div id="check-live">
     <div class="two">
       <label class="note">Original module<textarea id="t-orig" spellcheck="false"></textarea></label>
       <label class="note">Rewrite<textarea id="t-rew" spellcheck="false"></textarea></label>
@@ -70,6 +75,7 @@
       <span class="note" id="check-wait" role="status"></span>
     </div>
     <div class="card" id="check-result" hidden></div>
+    </div>
   </section>
 
   <section id="writeup">

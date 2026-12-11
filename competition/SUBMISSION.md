@@ -34,6 +34,7 @@ seeds 0, 1 and 2, one B200; training seed 20261210.
 - Eval seed 0 through `rtl_timing/eval.sh` (transformers sampling): 14.3 and 88.2.
 - Combinational items (200): 18.3 and 89.0. Sequential items (79): 0.8 and 81.9.
 - Development set, 143 unseen items, seeds 1 and 2: 5.2 and 90.6.
+- Blind set, 300 unseen tasks used for no decision, 3 seeds: 5.1 and 86.2.
 - General ability, percent correct on 564 non-Verilog questions, 3 seeds: 85.9 and 87.2.
 
 ## How to reproduce

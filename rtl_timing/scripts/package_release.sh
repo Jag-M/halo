@@ -8,6 +8,7 @@ D=release/dataset
 rm -rf "$D"; mkdir -p "$D"/{eval,dev,tasks,train/ministral,train/gpt-oss,teacher/gpt-oss-120b,teacher/gpt-6.2-sol,replay}
 cp data/eval_all.jsonl "$D/eval/eval_all.jsonl"
 cp data/dev.jsonl "$D/dev/dev.jsonl"
+[ -s data/blind.jsonl ] && { mkdir -p "$D/blind"; cp data/blind.jsonl "$D/blind/blind.jsonl"; }
 cp data/train_all.jsonl "$D/tasks/train_all.jsonl"
 cp data/m3/new_tasks.jsonl "$D/tasks/selftrain_round1_new_tasks.jsonl"
 [ -s data/m4/new_tasks.jsonl ] && [ "$FINAL" = m4 ] && cp data/m4/new_tasks.jsonl "$D/tasks/selftrain_round2_new_tasks.jsonl"
