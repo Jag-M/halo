@@ -325,10 +325,14 @@ function markdown(src) {
       out.push("<table><tr>" + cells(rows[0]).map((c) => `<th>${inline(c)}</th>`).join("") + "</tr>" +
         rows.slice(2).map((r) => "<tr>" + cells(r).map((c) => `<td>${inline(c)}</td>`).join("") + "</tr>").join("") + "</table>"); continue; }
     const li = /^(\d+\.|-) (.*)/.exec(l);
-    if (li) { const tag = li[1] === "-" ? "ul" : "ol", items = [];
-      while (i < lines.length) { const mm = /^(\d+\.|-) (.*)/.exec(lines[i]);
-        if (mm) { items.push(mm[2]); i++; } else if (/^ {2,}\S/.test(lines[i]) && items.length) { items[items.length - 1] += " " + lines[i].trim(); i++; } else break; }
-      out.push(`<${tag}>` + items.map((t) => `<li>${inline(t)}</li>`).join("") + `</${tag}>`); continue; }
+    if (li) { const tag = li[1] === "-" ? "ul" : "ol", items = [];      // one level of nested bullets is supported
+      while (i < lines.length) { const mm = /^(\d+\.|-) (.*)/.exec(lines[i]), sub = /^ {2,}- (.*)/.exec(lines[i]);
+        if (mm) { items.push({ text: mm[2], sub: [] }); i++; }
+        else if (sub && items.length) { items[items.length - 1].sub.push(sub[1]); i++; }
+        else if (/^ {2,}\S/.test(lines[i]) && items.length) { const it = items[items.length - 1];
+          if (it.sub.length) it.sub[it.sub.length - 1] += " " + lines[i].trim(); else it.text += " " + lines[i].trim(); i++; }
+        else break; }
+      out.push(`<${tag}>` + items.map((t) => `<li>${inline(t.text)}${t.sub.length ? "<ul>" + t.sub.map((x) => `<li>${inline(x)}</li>`).join("") + "</ul>" : ""}</li>`).join("") + `</${tag}>`); continue; }
     if (!l.trim()) { i++; continue; }
     const p = []; while (i < lines.length && lines[i].trim() && !/^(#{1,3} |```|\||(\d+\.|-) )/.test(lines[i])) p.push(lines[i++]);
     out.push(`<p>${inline(p.join(" "))}</p>`);

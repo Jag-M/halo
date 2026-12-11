@@ -11,7 +11,10 @@ if [ ! -x "$T/oss-cad-suite/bin/yosys" ]; then
   tar -xzf "$T/oss.tgz" -C "$T" && rm "$T/oss.tgz"
 fi
 LIB="$T/pdk/sky130_fd_sc_hd__tt_025C_1v80.lib"
+# a fixed commit of the library and its checksum, so timing numbers cannot drift with the upstream branch
 [ -s "$LIB" ] || curl -fsSL -o "$LIB" \
-  https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/master/flow/platforms/sky130hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+  https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/b5dceb3c08fd30c9a1c5c0587bc6a57e0392080a/flow/platforms/sky130hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+echo "ec0e1067a35c8bf20b11e58d1e8ac53326067e4dac84a125cc1b917a3518d0d9  $LIB" | sha256sum -c - > /dev/null \
+  || { echo "the Sky130 library file does not match its checksum: $LIB"; exit 1; }
 "$T/oss-cad-suite/bin/yosys" -V
 echo "ok: tools installed in $T"
