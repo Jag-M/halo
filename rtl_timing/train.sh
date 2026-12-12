@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Retrain the released model with Halo, then fold the LoRA adapter into the base weights so it can be scored.
 #
-#   bash train.sh [OUTPUT_DIR]        one B200, about 33 minutes; then: bash eval.sh OUTPUT_DIR/merged 0
+#   bash train.sh [OUTPUT_DIR]        one B200, about 36 minutes; then: bash eval.sh OUTPUT_DIR/merged 0
 #
 # Run it from the Halo checkout that holds this folder, in the Halo training image. Nothing is written inside
 # the repository: the output goes under $RTLBENCH_HOME (default ~/.cache/rtlbench) unless OUTPUT_DIR is given.

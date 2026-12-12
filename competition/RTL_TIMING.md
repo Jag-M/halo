@@ -667,8 +667,9 @@ The gains are in xor_network, mod_const and popcount; retime gives some back on 
 (`runs/general-m/`, three seeds): 87.2% of the 564 questions against the base's 85.9% (difference +1.4,
 -0.8 to +3.5); GSM8K 97.0%, HumanEval 86.4%, MMLU 78.2%.
 
-M4 is the released model. It was chosen over M3 on the development set, so that set's 89.5% is no longer a
-blind number for M4; the eval set, where the two runs are level, played no part in the choice.
+M4 was chosen over M3 on the development set, so that set's 89.5% is no longer a blind number for M4; the
+eval set, where the two runs are level, played no part in the choice. M5 below replaces it as the released
+model.
 
 ## Blind test set
 
@@ -703,38 +704,149 @@ for M4's rate over tasks:
 The blind rate (86.2%) agrees with the eval set's (87.0%). Family rates on the eval set rest on 11 to 29
 tasks each and are rough: fir and retime read 67% and 76% there and 85% and 88% here, on more tasks.
 
+## Behaviour check: instruction following and tool use
+
+The general-ability check above covers knowledge, arithmetic and Python. `rtlbench/behaviour.py` adds the two
+things it leaves out: 72 requests that each carry one rule a program can check (one word only, JSON with
+given keys, exactly three bullets, all lowercase, a word limit, a fixed last sentence, two sentences, a bare
+number, code only), and 40 requests with eight function tools attached (32 where one tool has to be called
+with the right arguments, 8 where no tool applies). Every prompt is written in that file. No system prompt,
+temperature 0.05, three seeds (`scripts/behaviour_check.sh`, `runs/behaviour/`):
+
+| Correct, mean of 3 seeds | Base | M4 | M5 |
+|---|---|---|---|
+| Instruction following (72) | 96.3% | 85.2% | 95.8% |
+| of which code only, no other text (8) | 100.0% | 0.0% | 100.0% |
+| Tool use (40) | 92.5% | 85.8% | 92.5% |
+| of which a tool has to be called (32) | 90.6% | 82.3% | 90.6% |
+
+M4 had two habits the earlier checks did not see. Asked for code and nothing else, it still opened with an
+`Approach:` line every time. And on the three requests to set a timer it made the right call, then repeated
+it, once until the token limit. Both models answer three translation requests directly instead of calling
+the translation tool; that is not a difference between them.
+
+## Retrain rehearsal: the recipe reproduces
+
+`scripts/retrain_rehearsal.sh` runs the released recipe again in full, from a fresh clone of the repository
+placed in the Halo training image as `whitehalo` mounts a checkout: `bash rtl_timing/train.sh` (Halo's
+trainer, then the adapter merge), same seed, same rows as M4. The retrained model against the M4 it repeats,
+three seeds each:
+
+| Proven equivalent and faster | M4 | Retrained | Difference (95% interval over items) |
+|---|---|---|---|
+| Eval set (279) | 87.0% | 88.5% | +1.6 (-1.6 to +4.5) |
+| Blind set (300) | 86.2% | 86.6% | +0.3 (-2.8 to +3.6) |
+
+The overall rate reproduces. Single families do not: on the eval set prefix_scan reads 0.73 in the retrained
+model against 0.60, retime 0.88 against 0.76, normalize 0.87 against 1.00. A family's rate on 11 to 29 tasks
+moves by ten points or more between two trainings of the same recipe.
+
+## Ministral run M5: a second replay set
+
+M5 is M4's recipe and M4's 3,482 rows plus 372 more replay rows aimed at the two habits above
+(`rtlbench/replay2.py`): the base model's own answers to 150 coding requests (half of them asking for code
+only), 180 tool-calling requests over sixteen tools (24 of them needing no tool) and 64 requests with an
+explicit rule. None of those prompts, tools or topics is in the behaviour check. An answer is kept only if
+it did what was asked: 136 of 156 tool calls, all 150 coding answers, 62 of 64 rule answers, all 24 no-tool
+answers. Tool rows carry their schemas in a `tools` column (`tools_field: tools`).
+`data/m5/sft_written.jsonl`: 3,854 rows, 708 steps, 36 minutes (`train/modal/m5_sft_written.yaml`,
+`scripts/run_m5.sh`).
+
+| | Base | M4 | M5 |
+|---|---|---|---|
+| Eval set, proven equivalent and faster (279) | 13.4% | 87.0% | 88.9% |
+| Blind set (300) | 5.1% | 86.2% | 88.3% |
+| Instruction following (72) | 96.3% | 85.2% | 95.8% |
+| Tool use (40) | 92.5% | 85.8% | 92.5% |
+| General ability (564: MMLU, GSM8K, HumanEval) | 85.9% | 87.2% | 86.1% |
+
+M5's eval seeds are 90.7%, 86.4% and 89.6%. M5 minus M4 is +1.9 points on the eval set (95% interval -1.3
+to +5.1) and +2.1 on the blind set (-2.0 to +6.1): the timing result is unchanged within noise, and both
+habits are gone. Pooled over the three eval seeds: combinational 89.5%, sequential 87.3%, mean reward 0.855,
+578 tokens per answer, 257 of 279 items solved in at least one seed and 238 in all three, about 19
+wrong-function answers per seed. No eval or blind answer repeats a training answer. By family on the eval
+set, M5 against M4: prefix_scan 0.83 and 0.60, retime 0.92 and 0.76, xor_network 0.83 and 0.76, minmax 0.91
+and 0.84, shift_add_mul 0.69 and 1.00, normalize 0.87 and 1.00; these are the swings the retrain rehearsal
+shows between two runs of one recipe.
+
+M5 is the released model. The blind set was looked at when deciding that M5 had not regressed from M4, so it
+is no longer a blind test for M5.
+
+## Second blind set: the released model's blind number
+
+The first blind set was looked at when M5 was compared with M4. `scripts/blind2_test.sh` scores the base and
+M5 once on a second one, generated after M5 was trained and used for no decision: 299 new tasks from seed
+2051 (`data/blind2.jsonl`; the generation run stopped one task short of 300), sharing no structure with any
+earlier task. The same run scores both models on the development set. Three seeds, temperature 0.05
+(`runs/eval-modal-blind2/`):
+
+| Proven equivalent and faster | Seed 0 | Seed 1 | Seed 2 | Mean |
+|---|---|---|---|---|
+| Base, second blind set (299) | 8.0% | 7.0% | 6.7% | 7.2% |
+| M5, second blind set (299) | 88.0% | 91.3% | 90.0% | 89.7% |
+| Base, development set (143) | 4.9% | 7.0% | 5.6% | 5.8% |
+| M5, development set (143) | 87.4% | 89.5% | 86.7% | 87.9% |
+
+On the second blind set: combinational (179 tasks) 11.2% and 93.5%, sequential (120) 1.4% and 84.2%. By
+family, with a 95% interval for M5's rate over tasks:
+
+| Family | Tasks | Base | M5 | 95% interval |
+|---|---|---|---|---|
+| serial_shift | 19 | 7.0% | 100.0% | 83-100% |
+| minmax | 44 | 28.0% | 97.7% | 88-100% |
+| xor_network | 62 | 1.6% | 92.5% | 82-97% |
+| ripple_arith | 12 | 0.0% | 91.7% | 65-99% |
+| pipeline | 31 | 5.4% | 90.3% | 75-97% |
+| prefix_scan | 15 | 22.2% | 86.7% | 62-96% |
+| mod_const | 22 | 3.0% | 86.4% | 67-95% |
+| fir | 49 | 0.0% | 85.0% | 73-93% |
+| retime | 40 | 0.0% | 78.3% | 62-88% |
+| abs_diff | 3 | 0.0% | 100.0% | |
+| popcount | 2 | 66.7% | 100.0% | |
+
 ## Closing a clock target the original misses
 
 A second reading of the same answers (`rtlbench/closure.py`; nothing is rerun and the model is never told a
 period). Each task gets a required clock period that its original module cannot meet, so the original has
 negative slack. An answer closes timing when it is proven equivalent and its critical-path delay fits in the
-period. Mean of three seeds:
+period. Mean of three seeds, for the released model M5:
 
-| Required clock period | Base | M4 | Reference rewrite fits |
+| Required clock period | Base | M5 | Reference rewrite fits |
 |---|---|---|---|
-| **Blind set (300)** | | | |
-| 10% tighter than the original achieves | 4.4% | 84.4% | 100% |
-| 25% tighter than the original achieves | 4.1% | 66.7% | 86% |
-| 40% tighter than the original achieves | 2.8% | 46.9% | 59% |
-| Within 5% of the reference rewrite | 3.4% | 55.4% | 100% |
+| **Second blind set (299)** | | | |
+| 10% tighter than the original achieves | 6.6% | 87.2% | 100% |
+| 25% tighter than the original achieves | 5.9% | 69.0% | 83% |
+| 40% tighter than the original achieves | 5.5% | 52.3% | 59% |
+| Within 5% of the reference rewrite | 5.2% | 57.2% | 100% |
 | **Eval set (279)** | | | |
-| 10% tighter than the original achieves | 12.9% | 85.1% | 100% |
-| 25% tighter than the original achieves | 12.2% | 74.4% | 82% |
-| 40% tighter than the original achieves | 9.3% | 56.0% | 59% |
-| Within 5% of the reference rewrite | 10.5% | 62.2% | 100% |
+| 10% tighter than the original achieves | 12.9% | 86.4% | 100% |
+| 25% tighter than the original achieves | 12.2% | 74.3% | 82% |
+| 40% tighter than the original achieves | 9.3% | 54.8% | 59% |
+| Within 5% of the reference rewrite | 10.5% | 63.1% | 100% |
 
-A circuit that misses its clock by 10% is fixed about 85% of the time, and one that misses by 25% about two
-times in three. The last column is the ceiling: the hidden reference rewrite itself fits the 40% target on
-59% of tasks. The periods are set relative to each original and use the benchmark's timing model (no
-flip-flop setup time, wire delay or input and output constraints).
+A circuit that misses its clock by 10% is fixed about 87% of the time, and one that misses by 25% about 70%
+of the time. The last column is the ceiling: the hidden reference rewrite itself fits the 40% target on 59%
+of tasks. The periods are set relative to each original and use the benchmark's timing model (no flip-flop
+setup time, wire delay or input and output constraints). For M4 on the first blind set the same reading
+gave 84.4%, 66.7%, 46.9% and 55.4%.
 
 ## The one-command eval
 
 `bash eval.sh MODEL [SEED]` scores a model from a clean checkout on one GPU with what the Halo training
 image ships: it installs the prebuilt proof tools (40 seconds), samples one answer per eval item with plain
 transformers (`rtlbench/local_generate.py`), proof-checks on the CPUs and prints the score. That image has
-no model server, so sampling is slower than in the runs above, which used vLLM on the same weights: M3 on
-all 279 items takes 15 minutes on one B200 and scores 240 of 279, the same count as its vLLM seed 0.
+no model server, so sampling is slower than in the runs above, which used vLLM on the same weights. Seed 0
+through the command, on one B200, against the same seed sampled with vLLM:
+
+| Model | `eval.sh`, seed 0 | vLLM, seed 0 | Time for the command |
+|---|---|---|---|
+| Base Ministral 3 14B | 40 of 279 (14.3%) | 34 of 279 | 28 minutes |
+| M3 | 240 of 279 (86.0%) | 240 of 279 | 15 minutes |
+| M4 | 246 of 279 (88.2%) | 242 of 279 | 15 minutes |
+| M5 | 252 of 279 (90.3%) | 253 of 279 | 19 minutes |
+
+`bash fresh.sh SEED` generates new tasks from the same generator that avoid every structure used so far
+(`data/used_structures.jsonl`), and `RTLBENCH_DATA=<file> bash eval.sh MODEL` scores a model on them.
 
 ## gpt-oss at a lower temperature: no gain
 

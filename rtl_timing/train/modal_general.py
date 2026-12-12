@@ -33,10 +33,15 @@ SERVE_FLAGS = {      # as in modal_generate.py
 }
 
 
-def _serve(model: str, family: str = "gptoss") -> subprocess.Popen:
+TOOL_FLAGS = {"mistral": ["--enable-auto-tool-choice", "--tool-call-parser", "mistral"],
+              "gptoss": ["--enable-auto-tool-choice", "--tool-call-parser", "openai"]}
+
+
+def _serve(model: str, family: str = "gptoss", tools: bool = False) -> subprocess.Popen:
     server = subprocess.Popen([
         "vllm", "serve", model, "--served-model-name", "policy", "--port", "8000", "--dtype", "auto",
         "--gpu-memory-utilization", "0.90", "--max-model-len", "16384", *SERVE_FLAGS[family],
+        *(TOOL_FLAGS[family] if tools else []),
     ])
     for _ in range(180):
         if server.poll() is not None:
@@ -52,14 +57,16 @@ def _serve(model: str, family: str = "gptoss") -> subprocess.Popen:
 
 @app.function(image=image, gpu="B200", cpu=8, volumes={"/mnt/halo": volume}, timeout=30 * MINUTES)
 def generate(models: str, data: str, out: str, seeds: str = "0", max_tokens: int = 6000, parallel: int = 192,
-             family: str = "gptoss", temperature: float = 1.0) -> None:
+             family: str = "gptoss", temperature: float = 1.0, module: str = "rtlbench.general", tools: bool = False) -> None:
+    # `module` is the question set: rtlbench.general (knowledge, arithmetic, Python) or rtlbench.behaviour
+    # (instruction following and tool calls, which needs `tools` so the server parses tool calls)
     for spec in models.split(","):
         name, path = spec.split("=", 1)
-        server = _serve(path, family)
+        server = _serve(path, family, tools)
         try:
             for seed in seeds.split(","):
                 started = time.time()
-                subprocess.check_call([sys.executable, "-m", "rtlbench.general", "--phase", "generate",
+                subprocess.check_call([sys.executable, "-m", module, "--phase", "generate",
                                        "--data", f"/mnt/halo/{data}", "--out", f"/mnt/halo/{out}/{name}/seed{seed}",
                                        "--seed", seed, "--max-tokens", str(max_tokens), "--parallel", str(parallel),
                                        "--temperature", str(temperature)],
@@ -72,5 +79,6 @@ def generate(models: str, data: str, out: str, seeds: str = "0", max_tokens: int
 
 
 @app.local_entrypoint()
-def main(models: str, data: str, out: str, seeds: str = "0", family: str = "gptoss", temperature: float = 1.0) -> None:
-    generate.remote(models, data, out, seeds, family=family, temperature=temperature)
+def main(models: str, data: str, out: str, seeds: str = "0", family: str = "gptoss", temperature: float = 1.0,
+         module: str = "rtlbench.general", tools: bool = False, max_tokens: int = 6000) -> None:
+    generate.remote(models, data, out, seeds, max_tokens=max_tokens, family=family, temperature=temperature, module=module, tools=tools)

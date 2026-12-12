@@ -80,14 +80,14 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
 function runsChart(runs) {
   const host = $("runs-chart"), W = 960, H = 330, m = { l: 46, r: 150, t: 14, b: 40 };
   const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
-    "aria-label": "Line chart: proven-faster rate on the eval set and on the later-seed set after each training step" });
+    "aria-label": "Line chart: proven-faster rate on the eval set and on the development set after each training step" });
   const x = (i) => m.l + (i * (W - m.l - m.r)) / (runs.length - 1), y = (v) => m.t + ((100 - v) * (H - m.t - m.b)) / 100;
   for (const t of [0, 25, 50, 75, 100]) {
     s.append(svg("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: t ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }));
     s.append(svg("text", { x: m.l - 8, y: y(t) + 4, "text-anchor": "end", class: "tick" }, t + "%"));
   }
   runs.forEach((r, i) => s.append(svg("text", { x: x(i), y: H - m.b + 20, "text-anchor": "middle" }, r.short)));
-  const series = [["eval", "Eval set (279 tasks)", "var(--series-1)"], ["dev", "Later-seed set (143 tasks)", "var(--series-2)"]];
+  const series = [["eval", "Eval set (279 tasks)", "var(--series-1)"], ["dev", "Development set (143 tasks)", "var(--series-2)"]];
   legend($("runs-legend"), series.map((q) => [q[2], q[1]]), "line");
   const ends = [];
   for (const [key, name, color] of series) {
@@ -117,7 +117,7 @@ function runsChart(runs) {
   };
   runs.forEach((r, i) => {
     const hit = svg("rect", { x: x(i) - band / 2, y: m.t, width: band, height: H - m.t - m.b + 30, fill: "transparent", class: "hit",
-      tabindex: 0, role: "img", "aria-label": `${r.label}: eval set ${pct(r.eval)}, later-seed set ${pct(r.dev)}` });
+      tabindex: 0, role: "img", "aria-label": `${r.label}: eval set ${pct(r.eval)}, development set ${pct(r.dev)}` });
     hit.addEventListener("pointermove", () => show(i));
     hit.addEventListener("focus", () => show(i));
     hit.addEventListener("pointerleave", () => { tip.hide(); cross.setAttribute("visibility", "hidden"); });
@@ -125,7 +125,7 @@ function runsChart(runs) {
     s.append(hit);
   });
   host.prepend(s);
-  table($("runs-table"), ["Run", "Training rows", "Eval set", "Later-seed set", "General ability"],
+  table($("runs-table"), ["Run", "Training rows", "Eval set", "Development set", "General ability"],
     runs.map((r) => [r.label, r.rows ? num(r.rows) : "", pct(r.eval), pct(r.dev) + (r.dev_seeds < 3 ? " (2 seeds)" : ""), pct(r.general)]));
 }
 
@@ -164,6 +164,7 @@ function familyChart(fams) {
 /* ---------- chart 3: closing a clock target the original misses (dumbbell with a reference tick) ---------- */
 const SHORT = { tight10: "10% tighter", tight25: "25% tighter", tight40: "40% tighter", ref5: "Within 5% of the reference" };
 function closureChart(clo) {
+  $("clo-n").textContent = `${clo.sets.blind.n} blind`;
   const rows = clo.sets.blind.rows, host = $("clo-chart"), W = 960, row = 34, m = { l: 190, r: 64, t: 8, b: 30 }, H = m.t + m.b + row * rows.length;
   const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
     "aria-label": "Dumbbell chart: share of blind tasks whose clock target is closed by the base and the tuned model, for four targets" });

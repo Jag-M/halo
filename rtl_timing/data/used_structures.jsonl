@@ -2307,3 +2307,302 @@
 {"family": "minmax", "params": {"n": 5, "width": 5, "op": "max", "want": "value"}, "used_in": "blind"}
 {"family": "mod_const", "params": {"width": 13, "modulus": 13, "kind": "divisible"}, "used_in": "blind"}
 {"family": "prefix_scan", "params": {"width": 20, "op": "xor", "dir": "down"}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 14, "width": 6, "op": "min", "want": "both"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 4, "h1": "absdiff", "h2": "add3", "g": "sub", "where": "front"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 15, "data": 10, "poly": 22789}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 5, "wx": 5, "wc": 4, "coef": [7, 7, 10, 7, 15]}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 29, "modulus": 3, "kind": "rem"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 5, "h1": "absdiff", "h2": "sq", "g": "max"}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 15, "modulus": 9, "kind": "divisible"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 5, "h1": "max", "h2": "shl", "g": "lt"}, "used_in": "blind"}
+{"family": "prefix_scan", "params": {"width": 37, "op": "or", "dir": "up"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 8, "data": 10, "poly": 131}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 5, "wc": 7, "coef": [32, 77, 1, 65]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 8, "width": 4, "op": "min", "want": "index"}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 24, "modulus": 11, "kind": "rem"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 8, "data": 9, "poly": 233}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 5, "wx": 7, "wc": 5, "coef": [3, 10, 25, 21, 10]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 16, "width": 6, "op": "max", "want": "both"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 4, "h1": "absdiff", "h2": "absdiff", "g": "sub"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 25, "kind": "shl", "pow2": false}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 16, "data": 12, "poly": 39841}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 3, "wx": 6, "wc": 6, "coef": [53, 19, 63]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 8, "width": 10, "op": "min", "want": "both"}, "used_in": "blind"}
+{"family": "prefix_scan", "params": {"width": 37, "op": "and", "dir": "down"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 4, "h1": "max", "h2": "mul", "g": "addxor", "where": "front"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 35, "kind": "ror", "pow2": false}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 5, "data": 12, "poly": 27}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 3, "wx": 8, "wc": 7, "coef": [72, 5, 28]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 15, "width": 6, "op": "max", "want": "value"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 6, "h1": "add3", "h2": "absdiff", "g": "addxor"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 18, "data": 13, "poly": 194573}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 16, "width": 14, "op": "min", "want": "both"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 4, "h1": "shl", "h2": "sq", "g": "addxor", "where": "back"}, "used_in": "blind"}
+{"family": "ripple_arith", "params": {"width": 46, "kind": "eq_sum"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 31, "kind": "sra", "pow2": false}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 19, "data": 6, "poly": 362717}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 15, "width": 14, "op": "max", "want": "index"}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 18, "modulus": 7, "kind": "divisible"}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 12, "width": 15, "op": "min", "want": "index"}, "used_in": "blind"}
+{"family": "prefix_scan", "params": {"width": 53, "op": "and", "dir": "down"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 5, "h1": "mul", "h2": "sq", "g": "sub", "where": "front"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 33, "kind": "rol", "pow2": false}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 10, "data": 11, "poly": 561}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 16, "width": 7, "op": "max", "want": "value"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 6, "h1": "mul", "h2": "shl", "g": "sub"}, "used_in": "blind"}
+{"family": "prefix_scan", "params": {"width": 61, "op": "or", "dir": "up"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 7, "h1": "add3", "h2": "max", "g": "lt", "where": "back"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 7, "data": 13, "poly": 95}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 3, "wx": 6, "wc": 6, "coef": [46, 9, 49]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 4, "width": 13, "op": "max", "want": "both"}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 22, "modulus": 10, "kind": "rem"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 4, "h1": "max", "h2": "add3", "g": "max", "where": "front"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 29, "kind": "shl", "pow2": false}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 4, "wc": 5, "coef": [4, 13, 19, 9]}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 17, "modulus": 13, "kind": "divisible"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 6, "h1": "shl", "h2": "add3", "g": "lt"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 4, "h1": "add3", "h2": "max", "g": "add", "where": "back"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 10, "data": 14, "poly": 955}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 11, "width": 4, "op": "max", "want": "index"}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 23, "modulus": 3, "kind": "divisible"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 5, "h1": "absdiff", "h2": "sq", "g": "sub"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 12, "data": 6, "poly": 2265}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 8, "wc": 5, "coef": [27, 1, 10, 7]}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 5, "wx": 4, "wc": 4, "coef": [6, 12, 7, 2, 12]}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 18, "modulus": 13, "kind": "divisible"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 6, "h1": "absdiff", "h2": "mul", "g": "sub"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 4, "h1": "mul", "h2": "max", "g": "add", "where": "front"}, "used_in": "blind"}
+{"family": "ripple_arith", "params": {"width": 21, "kind": "add"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 17, "data": 17, "poly": 25871}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 7, "wc": 5, "coef": [22, 12, 21, 24]}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 17, "modulus": 13, "kind": "rem"}, "used_in": "blind"}
+{"family": "prefix_scan", "params": {"width": 64, "op": "xor", "dir": "down"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 11, "data": 15, "poly": 1083}, "used_in": "blind"}
+{"family": "abs_diff", "params": {"width": 22, "kind": "absdiff"}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 5, "wx": 6, "wc": 6, "coef": [31, 28, 40, 56, 42]}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 22, "modulus": 13, "kind": "rem"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 5, "h1": "mul", "h2": "mul", "g": "lt"}, "used_in": "blind"}
+{"family": "popcount", "params": {"width": 20, "kind": "count"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 5, "h1": "absdiff", "h2": "absdiff", "g": "lt", "where": "front"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 5, "data": 19, "poly": 7}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 5, "wx": 6, "wc": 6, "coef": [27, 44, 49, 12, 51]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 10, "width": 6, "op": "min", "want": "both"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 6, "h1": "absdiff", "h2": "add3", "g": "addxor"}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 15, "width": 5, "op": "min", "want": "value"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 15, "kind": "ror", "pow2": false}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 13, "data": 18, "poly": 5215}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 8, "width": 14, "op": "max", "want": "value"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 6, "h1": "max", "h2": "max", "g": "addxor"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 20, "data": 15, "poly": 16429}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 3, "wx": 7, "wc": 7, "coef": [13, 75, 106]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 10, "width": 15, "op": "max", "want": "value"}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 32, "modulus": 3, "kind": "rem"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 7, "h1": "sq", "h2": "mul", "g": "sub", "where": "front"}, "used_in": "blind"}
+{"family": "ripple_arith", "params": {"width": 53, "kind": "eq_sum"}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 3, "wx": 4, "wc": 5, "coef": [18, 15, 17]}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 8, "data": 24, "poly": 91}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 6, "wx": 6, "wc": 7, "coef": [43, 80, 116, 85, 86, 47]}, "used_in": "blind"}
+{"family": "prefix_scan", "params": {"width": 17, "op": "xor", "dir": "down"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 4, "h1": "add3", "h2": "shl", "g": "lt", "where": "back"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 20, "kind": "sra", "pow2": false}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 18, "data": 12, "poly": 41487}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 7, "wc": 6, "coef": [28, 28, 12, 39]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 6, "width": 12, "op": "max", "want": "both"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 27, "kind": "rol", "pow2": false}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 18, "data": 16, "poly": 29239}, "used_in": "blind"}
+{"family": "abs_diff", "params": {"width": 40, "kind": "absdiff"}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 3, "wx": 6, "wc": 6, "coef": [31, 33, 47]}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 7, "h1": "shl", "h2": "mul", "g": "sub"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 4, "h1": "shl", "h2": "mul", "g": "lt", "where": "front"}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 8, "width": 7, "op": "max", "want": "value"}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 11, "modulus": 13, "kind": "divisible"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 4, "h1": "add3", "h2": "mul", "g": "max"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 18, "kind": "sra", "pow2": false}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 13, "width": 4, "op": "min", "want": "both"}, "used_in": "blind"}
+{"family": "prefix_scan", "params": {"width": 53, "op": "or", "dir": "down"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 4, "h1": "mul", "h2": "shl", "g": "addxor", "where": "front"}, "used_in": "blind"}
+{"family": "ripple_arith", "params": {"width": 10, "kind": "eq_sum"}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 6, "wx": 8, "wc": 6, "coef": [8, 54, 56, 50, 14, 53]}, "used_in": "blind"}
+{"family": "prefix_scan", "params": {"width": 42, "op": "xor", "dir": "down"}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 6, "wc": 5, "coef": [13, 14, 12, 20]}, "used_in": "blind"}
+{"family": "ripple_arith", "params": {"width": 26, "kind": "lt"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 14, "data": 11, "poly": 14419}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 8, "wc": 7, "coef": [112, 21, 7, 127]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 7, "width": 15, "op": "max", "want": "both"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 5, "h1": "shl", "h2": "sq", "g": "addxor"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 19, "kind": "ror", "pow2": false}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 13, "data": 9, "poly": 2919}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 4, "wc": 6, "coef": [39, 55, 43, 40]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 15, "width": 6, "op": "max", "want": "both"}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 23, "modulus": 5, "kind": "rem"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 5, "h1": "absdiff", "h2": "add3", "g": "add", "where": "front"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 10, "data": 9, "poly": 663}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 20, "modulus": 10, "kind": "divisible"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 4, "h1": "add3", "h2": "shl", "g": "addxor", "where": "front"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 7, "data": 9, "poly": 49}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 7, "h1": "shl", "h2": "shl", "g": "lt", "where": "front"}, "used_in": "blind"}
+{"family": "ripple_arith", "params": {"width": 36, "kind": "eq_sum"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 11, "data": 19, "poly": 1303}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 8, "wc": 6, "coef": [30, 63, 62, 32]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 4, "width": 15, "op": "max", "want": "index"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 7, "h1": "sq", "h2": "mul", "g": "max"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 7, "h1": "mul", "h2": "sq", "g": "add", "where": "front"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 16, "data": 16, "poly": 44615}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 8, "width": 5, "op": "max", "want": "both"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 5, "h1": "sq", "h2": "shl", "g": "addxor", "where": "front"}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 6, "wc": 7, "coef": [23, 33, 24, 109]}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 6, "h1": "shl", "h2": "absdiff", "g": "addxor"}, "used_in": "blind"}
+{"family": "prefix_scan", "params": {"width": 15, "op": "xor", "dir": "up"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 6, "h1": "sq", "h2": "shl", "g": "max", "where": "back"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 7, "data": 10, "poly": 39}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 5, "wx": 4, "wc": 6, "coef": [53, 48, 51, 8, 40]}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 7, "h1": "absdiff", "h2": "absdiff", "g": "lt", "where": "front"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 10, "data": 11, "poly": 201}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 15, "width": 9, "op": "max", "want": "value"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 4, "h1": "max", "h2": "max", "g": "addxor"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 35, "kind": "rol", "pow2": false}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 10, "data": 19, "poly": 285}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 7, "width": 9, "op": "min", "want": "both"}, "used_in": "blind"}
+{"family": "prefix_scan", "params": {"width": 58, "op": "or", "dir": "down"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 7, "kind": "shr", "pow2": false}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 10, "data": 13, "poly": 173}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 3, "wx": 8, "wc": 7, "coef": [87, 70, 110]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 4, "width": 14, "op": "max", "want": "index"}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 29, "modulus": 7, "kind": "rem"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 6, "h1": "shl", "h2": "add3", "g": "lt", "where": "back"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 19, "data": 11, "poly": 180667}, "used_in": "blind"}
+{"family": "abs_diff", "params": {"width": 23, "kind": "absdiff"}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 11, "width": 15, "op": "max", "want": "value"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 4, "h1": "add3", "h2": "mul", "g": "sub"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 10, "data": 17, "poly": 937}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 6, "width": 7, "op": "min", "want": "index"}, "used_in": "blind"}
+{"family": "prefix_scan", "params": {"width": 37, "op": "xor", "dir": "down"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 34, "kind": "shr", "pow2": false}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 11, "width": 8, "op": "max", "want": "value"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 7, "h1": "add3", "h2": "shl", "g": "max", "where": "front"}, "used_in": "blind"}
+{"family": "ripple_arith", "params": {"width": 30, "kind": "eq_sum"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 15, "data": 11, "poly": 17359}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 6, "wc": 6, "coef": [54, 14, 1, 25]}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 8, "wc": 4, "coef": [4, 11, 15, 13]}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 5, "h1": "shl", "h2": "mul", "g": "add", "where": "front"}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 5, "wx": 5, "wc": 7, "coef": [78, 32, 87, 44, 78]}, "used_in": "blind"}
+{"family": "ripple_arith", "params": {"width": 39, "kind": "lt"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 27, "kind": "shl", "pow2": false}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 3, "wx": 6, "wc": 7, "coef": [127, 21, 42]}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 14, "modulus": 7, "kind": "rem"}, "used_in": "blind"}
+{"family": "prefix_scan", "params": {"width": 18, "op": "or", "dir": "down"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 5, "h1": "max", "h2": "mul", "g": "add", "where": "front"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 13, "data": 12, "poly": 3101}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 13, "width": 16, "op": "max", "want": "index"}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 26, "modulus": 5, "kind": "divisible"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 5, "h1": "max", "h2": "absdiff", "g": "add"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 6, "h1": "max", "h2": "add3", "g": "addxor", "where": "front"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 11, "data": 14, "poly": 1371}, "used_in": "blind"}
+{"family": "prefix_scan", "params": {"width": 46, "op": "and", "dir": "down"}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 8, "width": 12, "op": "min", "want": "both"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 7, "h1": "absdiff", "h2": "shl", "g": "addxor"}, "used_in": "blind"}
+{"family": "ripple_arith", "params": {"width": 33, "kind": "sub"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 20, "data": 10, "poly": 443799}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 5, "wx": 7, "wc": 7, "coef": [40, 71, 31, 120, 106]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 12, "width": 4, "op": "max", "want": "value"}, "used_in": "blind"}
+{"family": "ripple_arith", "params": {"width": 13, "kind": "sub"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 9, "data": 12, "poly": 37}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 8, "wc": 4, "coef": [15, 4, 14, 5]}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 5, "h1": "max", "h2": "shl", "g": "addxor"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 5, "h1": "absdiff", "h2": "shl", "g": "sub", "where": "back"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 7, "h1": "max", "h2": "sq", "g": "add"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 5, "h1": "add3", "h2": "mul", "g": "max", "where": "front"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 10, "data": 18, "poly": 167}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 7, "h1": "max", "h2": "shl", "g": "sub"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 12, "data": 9, "poly": 3397}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 3, "wx": 5, "wc": 5, "coef": [23, 29, 22]}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 17, "kind": "shl", "pow2": false}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 16, "data": 15, "poly": 60943}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 6, "width": 14, "op": "min", "want": "value"}, "used_in": "blind"}
+{"family": "popcount", "params": {"width": 10, "kind": "ge_thresh"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 13, "data": 14, "poly": 6031}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 3, "wx": 5, "wc": 7, "coef": [107, 117, 4]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 9, "width": 6, "op": "min", "want": "index"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 13, "data": 14, "poly": 7397}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 6, "wx": 6, "wc": 7, "coef": [48, 36, 110, 115, 95, 8]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 13, "width": 11, "op": "max", "want": "index"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 19, "data": 12, "poly": 415917}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 6, "wx": 8, "wc": 5, "coef": [28, 2, 6, 21, 9, 16]}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 11, "modulus": 7, "kind": "rem"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 4, "h1": "shl", "h2": "max", "g": "add", "where": "front"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 5, "data": 15, "poly": 19}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 6, "wx": 7, "wc": 4, "coef": [3, 12, 1, 3, 3, 12]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 6, "width": 16, "op": "max", "want": "both"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 28, "kind": "shr", "pow2": false}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 13, "data": 9, "poly": 5315}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 7, "h1": "sq", "h2": "absdiff", "g": "sub", "where": "back"}, "used_in": "blind"}
+{"family": "ripple_arith", "params": {"width": 8, "kind": "sub"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 12, "kind": "shr", "pow2": false}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 9, "data": 23, "poly": 163}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 5, "h1": "max", "h2": "max", "g": "add", "where": "back"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 37, "kind": "rol", "pow2": false}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 20, "data": 6, "poly": 936847}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 5, "h1": "max", "h2": "add3", "g": "max"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 18, "data": 14, "poly": 114043}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 8, "wc": 5, "coef": [17, 24, 14, 28]}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 13, "modulus": 9, "kind": "divisible"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 7, "h1": "add3", "h2": "sq", "g": "sub"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 4, "h1": "shl", "h2": "mul", "g": "addxor", "where": "back"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 5, "data": 23, "poly": 13}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 6, "wc": 7, "coef": [7, 37, 66, 33]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 5, "width": 11, "op": "min", "want": "both"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 6, "h1": "sq", "h2": "absdiff", "g": "addxor"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 11, "data": 9, "poly": 1467}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 4, "h1": "max", "h2": "max", "g": "add"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 20, "data": 9, "poly": 128417}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 3, "wx": 8, "wc": 5, "coef": [2, 20, 5]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 5, "width": 4, "op": "min", "want": "index"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 5, "h1": "shl", "h2": "max", "g": "addxor", "where": "front"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 17, "data": 6, "poly": 111619}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 12, "data": 8, "poly": 2505}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 5, "wx": 6, "wc": 4, "coef": [11, 4, 9, 12, 10]}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 16, "data": 8, "poly": 5469}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 5, "width": 4, "op": "max", "want": "both"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 7, "h1": "max", "h2": "shl", "g": "lt", "where": "front"}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 4, "wx": 6, "wc": 7, "coef": [77, 73, 61, 3]}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 5, "h1": "absdiff", "h2": "add3", "g": "sub"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 7, "h1": "shl", "h2": "mul", "g": "sub", "where": "front"}, "used_in": "blind"}
+{"family": "ripple_arith", "params": {"width": 53, "kind": "add"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 10, "data": 17, "poly": 243}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 18, "modulus": 3, "kind": "divisible"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 5, "h1": "sq", "h2": "shl", "g": "sub", "where": "back"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 5, "data": 6, "poly": 17}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 5, "wx": 7, "wc": 4, "coef": [11, 8, 12, 8, 1]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 11, "width": 6, "op": "max", "want": "value"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 7, "h1": "mul", "h2": "sq", "g": "sub", "where": "front"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 16, "data": 12, "poly": 28155}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 5, "wx": 4, "wc": 6, "coef": [5, 46, 37, 57, 4]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 8, "width": 14, "op": "min", "want": "index"}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 16, "modulus": 5, "kind": "rem"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 7, "h1": "shl", "h2": "shl", "g": "max"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 6, "data": 15, "poly": 51}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 3, "wx": 8, "wc": 6, "coef": [62, 55, 22]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 6, "width": 11, "op": "min", "want": "index"}, "used_in": "blind"}
+{"family": "mod_const", "params": {"width": 19, "modulus": 9, "kind": "rem"}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 4, "h1": "mul", "h2": "mul", "g": "lt"}, "used_in": "blind"}
+{"family": "prefix_scan", "params": {"width": 18, "op": "and", "dir": "down"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 4, "h1": "max", "h2": "max", "g": "addxor", "where": "front"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 9, "data": 12, "poly": 291}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 6, "wx": 7, "wc": 5, "coef": [7, 17, 25, 20, 31, 4]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 14, "width": 6, "op": "max", "want": "index"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 5, "h1": "mul", "h2": "sq", "g": "add", "where": "back"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 5, "data": 20, "poly": 15}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 6, "wx": 8, "wc": 6, "coef": [28, 9, 53, 15, 55, 35]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 13, "width": 9, "op": "max", "want": "value"}, "used_in": "blind"}
+{"family": "serial_shift", "params": {"width": 20, "kind": "shr", "pow2": false}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 5, "wx": 7, "wc": 5, "coef": [15, 2, 14, 23, 29]}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 12, "data": 18, "poly": 1127}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 5, "wx": 8, "wc": 6, "coef": [18, 20, 4, 37, 43]}, "used_in": "blind"}
+{"family": "pipeline", "params": {"width": 5, "h1": "max", "h2": "sq", "g": "add"}, "used_in": "blind"}
+{"family": "prefix_scan", "params": {"width": 20, "op": "xor", "dir": "up"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 5, "h1": "absdiff", "h2": "add3", "g": "sub", "where": "front"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 7, "data": 6, "poly": 63}, "used_in": "blind"}
+{"family": "fir", "params": {"taps": 3, "wx": 7, "wc": 6, "coef": [47, 37, 20]}, "used_in": "blind"}
+{"family": "minmax", "params": {"n": 15, "width": 13, "op": "min", "want": "index"}, "used_in": "blind"}
+{"family": "retime", "params": {"width": 6, "h1": "sq", "h2": "sq", "g": "addxor", "where": "front"}, "used_in": "blind"}
+{"family": "xor_network", "params": {"state": 16, "data": 18, "poly": 1051}, "used_in": "blind"}
