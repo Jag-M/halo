@@ -1,5 +1,5 @@
 ---
-title: A 14B model that closes chip timing
+title: A 14B model that closes chip timing, results and demo
 emoji: ⏱
 colorFrom: blue
 colorTo: indigo
@@ -9,7 +9,7 @@ pinned: false
 license: apache-2.0
 ---
 
-Writeup and demo for Ministral 3 14B post-trained with Halo. It takes a Verilog circuit that violates design
+Results and demo for Ministral 3 14B post-trained with Halo. It takes a Verilog circuit that violates design
 timing and rewrites it into one that is faster. Every accepted rewrite synthesizes to real gates and is
 formally proven to behave exactly like the original circuit. Made for the White Circle Halo Competition.
 

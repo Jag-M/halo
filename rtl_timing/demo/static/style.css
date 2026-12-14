@@ -94,8 +94,12 @@ textarea { width: 100%; min-height: 260px; resize: vertical;
 #check-result dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 10px 0 0; font-size: 14px; }
 #check-result dt { color: var(--text-secondary); }
 #check-result dd { margin: 0; font-variant-numeric: tabular-nums; white-space: pre-wrap; overflow-wrap: anywhere; }
+main.doc { max-width: 780px; padding-top: 28px; }
+main.doc nav.jump { margin: 0 0 26px; }
 .writeup { max-width: 780px; }
-.writeup h1 { font-size: 24px; margin-top: 0; }
+.writeup h3 { font-size: 16px; margin: 24px 0 6px; }
+.writeup p, .writeup li { line-height: 1.6; }
+.writeup h1 { font-size: 30px; margin: 0 0 6px; }
 .writeup h2 { font-size: 19px; margin-top: 30px; }
 .writeup code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
 .writeup pre code { background: none; padding: 0; }
