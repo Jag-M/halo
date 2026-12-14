@@ -31,7 +31,7 @@ track: "ft-mistral"
 partner_tracks: ["modal"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "A 14B model that closes timing: Ministral 3 post-trained to write synthesizable, formally verified Verilog"
+title: "A 14B model that closes chip timing: Ministral 3 post-trained to write synthesizable, formally verified Verilog"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
 description: "Supervised fine-tuning of Ministral 3 14B with Halo (LoRA, one B200) to rewrite slow Verilog modules so that they are faster after synthesis. An answer counts only when a formal equivalence proof passes and the critical-path delay after synthesis drops by at least 2%: the longest input-to-output path of a combinational module, the longest path between register boundaries of a clocked one. Every timing row of the training set is proof-verified: a teacher model's designs, then two rounds of the model's own proven answers collected with success-guided sampling. Replay rows, the base model's own answers to ordinary, coding, tool-calling and rule-following requests, keep its general behaviour. The code is in rtl_timing/ and every result is in competition/RTL_TIMING.md."
