@@ -15,8 +15,8 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-Ministral 3 14B is fine-tuned with Halo (SFT, LoRA on the language model, BF16, one B200) to rewrite a slow
-chip design (Verilog module) into one that is faster after synthesis. An answer counts only when a formal equivalence
+Ministral 3 14B is fine-tuned with Halo (SFT, LoRA on the language model, BF16, one B200) to rewrite slow
+chip designs (Verilog modules) into one that is faster after synthesis. An answer counts only when a formal equivalence
 proof passes and the critical-path delay drops by at least 2% (the longest input-to-output path of a
 combinational module, the longest path between register boundaries of a clocked one), so every timing row
 of the training set and every score is checked by proof, not by tests. The work is in `rtl_timing/`: a
