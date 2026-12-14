@@ -44,7 +44,7 @@ items: 13.4 for the base model, 88.9 for the tuned model. One answer per item, t
 ## How to reproduce
 
 ```bash
-bash rtl_timing/eval.sh <model> <seed>
+bash rtl_timing/eval.sh JagMaddipatla/ministral3-14b-rtl-timing 0     # any <model> <seed>
 ```
 
 One GPU and the Halo training image; no token. It installs the prebuilt proof tools, samples the 279 eval
@@ -52,9 +52,21 @@ items, proof-checks them and prints the score. Measured on one B200: 19 minutes 
 longer for the base model, whose answers are longer. `bash rtl_timing/train.sh` retrains the model, and
 `bash rtl_timing/fresh.sh <seed>` generates new tasks that avoid every circuit used so far.
 
+Model: https://huggingface.co/JagMaddipatla/ministral3-14b-rtl-timing. Dataset:
+https://huggingface.co/datasets/JagMaddipatla/rtl-timing-bench. Writeup:
+https://huggingface.co/spaces/JagMaddipatla/rtl-timing-writeup. Results and demo:
+https://huggingface.co/spaces/JagMaddipatla/rtl-timing-closure.
+
 ## What it builds on
 
 <!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+
+- [OpenAssistant/oasst1](https://huggingface.co/datasets/OpenAssistant/oasst1): 400 general prompts for the
+  replay rows; the answers are the base model's own.
+- [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build) (Yosys, ABC, rIC3): the equivalence proofs
+  and synthesis.
+- [SkyWater Sky130](https://github.com/google/skywater-pdk) high-density standard-cell library: timing.
+- [AlphaNIST](https://arxiv.org/abs/2610.13354), Zhang et al.: the two sampling ideas used in self-training.
 
 ## Limits
 
