@@ -27,6 +27,8 @@ header.top { max-width: 1040px; margin: 0 auto; padding: 40px 20px 8px; }
 h1 { font-size: 30px; line-height: 1.2; margin: 0 0 10px; font-weight: 650; }
 h2 { font-size: 21px; margin: 44px 0 6px; font-weight: 650; }
 h3 { font-size: 16px; margin: 0 0 2px; font-weight: 600; }
+p.subtitle { font-size: 18px; font-style: italic; color: var(--text-secondary); margin: 0 0 6px; }
+p.byline { font-size: 14px; color: var(--text-secondary); margin: 0 0 16px; }
 p.lede { font-size: 17px; color: var(--text-secondary); margin: 0 0 14px; max-width: 760px; }
 p.sub { color: var(--text-secondary); margin: 0 0 14px; font-size: 14px; }
 a { color: var(--accent); }

@@ -3,18 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A 14B model that closes timing: synthesizable, formally verified Verilog</title>
+<title>A 14B model that closes chip timing</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <h1>A 14B model that closes timing: synthesizable, formally verified Verilog</h1>
-  <p class="lede">Ministral 3 14B is small enough to run on one GPU. Post-trained with Halo, it rewrites a Verilog
-    circuit that is too slow into one that is faster, and every rewrite it gets credit for synthesizes to real gates
-    and is formally proven equivalent to the original. Given a clock target the original misses by 10%, its rewrite
-    meets it 84% of the time.</p>
-  <p class="sub">Faster means a critical path at least 2% shorter after synthesis: the longest input-to-output path of a
-    combinational module, the longest path between registers of a clocked one.</p>
+  <h1>A 14B model that closes chip timing</h1>
+  <p class="subtitle">Rewriting synthesizable, formally verified Verilog</p>
+  <p class="byline">Jag Maddipatla (Github @Jag-M)</p>
+  <p class="lede">Ministral 3 14B is a small model built for local deployment; it runs on a single GPU. After
+    post-training with Halo, it takes a Verilog circuit that violates design timing and rewrites it into one that is
+    faster. Every accepted rewrite synthesizes to real gates and is formally proven to behave exactly like the
+    original circuit.</p>
+  <p class="sub">An answer counts only if the proof passes and the critical path is at least 2% shorter. For a
+    combinational module that is the longest path from any input to any output. For a clocked one it is the longest
+    path between register boundaries.</p>
   <nav class="jump" aria-label="Sections">
     <a href="#results">Results</a><a href="#closure">Closing a clock target</a><a href="#examples">Examples</a><a href="#check">Check a rewrite</a><a href="#writeup">Writeup</a>
   </nav>
