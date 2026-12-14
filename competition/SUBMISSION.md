@@ -16,7 +16,7 @@ update this file in the same commit as the manifest, and state no number here th
 ## What changed and why
 
 Ministral 3 14B is fine-tuned with Halo (SFT, LoRA on the language model, BF16, one B200) to rewrite a slow
-Verilog module into one that is faster after synthesis. An answer counts only when a formal equivalence
+chip design (Verilog module) into one that is faster after synthesis. An answer counts only when a formal equivalence
 proof passes and the critical-path delay drops by at least 2% (the longest input-to-output path of a
 combinational module, the longest path between register boundaries of a clocked one), so every timing row
 of the training set and every score is checked by proof, not by tests. The work is in `rtl_timing/`: a
@@ -47,15 +47,18 @@ items: 13.4 for the base model, 88.9 for the tuned model. One answer per item, t
 bash rtl_timing/eval.sh JagMaddipatla/ministral3-14b-rtl-timing 0     # any <model> <seed>
 ```
 
-One GPU and the Halo training image; no token. It installs the prebuilt proof tools, samples the 279 eval
+One GPU and the Halo training image is all that is required. It installs the prebuilt proof tools, samples the 279 eval
 items, proof-checks them and prints the score. Measured on one B200: 19 minutes for the tuned model, and
 longer for the base model, whose answers are longer. `bash rtl_timing/train.sh` retrains the model, and
 `bash rtl_timing/fresh.sh <seed>` generates new tasks that avoid every circuit used so far.
 
-Model: https://huggingface.co/JagMaddipatla/ministral3-14b-rtl-timing. Dataset:
-https://huggingface.co/datasets/JagMaddipatla/rtl-timing-bench. Writeup:
-https://huggingface.co/spaces/JagMaddipatla/rtl-timing-writeup. Results and demo:
-https://huggingface.co/spaces/JagMaddipatla/rtl-timing-closure.
+Model: https://huggingface.co/JagMaddipatla/ministral3-14b-rtl-timing. 
+
+Dataset: https://huggingface.co/datasets/JagMaddipatla/rtl-timing-bench. 
+
+Writeup: https://huggingface.co/spaces/JagMaddipatla/rtl-timing-writeup. 
+
+Results and demo: https://huggingface.co/spaces/JagMaddipatla/rtl-timing-closure.
 
 ## What it builds on
 
