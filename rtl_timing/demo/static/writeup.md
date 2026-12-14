@@ -7,7 +7,7 @@ Team lead: @Jag-M
 
 ## Summary
 
-Ministral 3 14B is a small model built for local deployment; it runs on a single GPU. After post-training with Halo, it takes a Verilog
+Ministral 3 14B is a small model that can effortlessly be run unquantized (native FP16/BF16) on one GPU. After post-training with Halo, it takes a Verilog
 circuit that violates design timing and rewrites it into one that is faster. Every accepted rewrite
 synthesizes to real gates and is formally proven to behave exactly like the original circuit. Before training, it
 managed that on 13.4% of circuits it had never seen. After training this jumped to 88.9%. Furthermore, 89.7% was achieved on 299 more chip designs 
@@ -278,7 +278,7 @@ within its time limit counts as a failure.
 
 ## Limits and next steps
 
-This is not yet a fully mature tool that can be pointed at an arbitrary design. The timing is static timing on an open library at the RTL level, with no wire delay, and hold
+This is not yet a fully mature tool that can be pointed at an arbitrary design, and for now is limited to the circuit families utilized. The timing is static timing on an open library at the RTL level, with no wire delay, and hold
 timing and physical design are out of scope. Faster designs also can come at the expense of area. And about one answer in nine is
 still not a proven improvement, so the checker has to stay in the loop.
 
